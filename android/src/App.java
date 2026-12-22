@@ -24,6 +24,7 @@ public class App extends Application {
         Relay relay=Relay.active;
         if(relay!=null){relay.clear();relay.scan();}
         Trail.speak();
+        Ride.speak();
         Mirror.speak();
     }
 }

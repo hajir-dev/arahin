@@ -17,7 +17,7 @@ import java.util.concurrent.*;
 
 /**
  * Prototype: sends the roads around the phone, the route and the position as lines to the simulator on a computer. The watch draws them.
- * Debug builds only. The local socket accepts adb, never other apps on the phone.
+ * A test tool that only adb can start, see watch/sim/server.mjs. The local socket accepts adb, never other apps on the phone.
  */
 public class Mirror extends Service {
     static final String SOCKET="id.arahin.app.mirror",STOP="stop";
@@ -60,11 +60,6 @@ public class Mirror extends Service {
     private float heading;
     private Location anchor;
 
-    static void toggle(Context c){
-        if(running!=null)running.stopSelf();
-        else c.startForegroundService(new Intent(c,Mirror.class));
-    }
-    static void stop(){if(running!=null)running.stopSelf();}
     /** Same message as the watch receiver gets, see Packet. */
     static void nav(Context c,Trip trip,Guide guide,String summary,boolean demo,boolean buzz){
         Mirror m=running;

@@ -90,7 +90,7 @@ function status(){
     const text=nav&&nav.test&&!nav.end&&nav.until>now?'SIMULASI':''
     const warn=lost?'TERPUTUS':fix<0?'MENCARI LOKASI':fix>30000?'POSISI LAMA':text
     $('badge').hidden=!warn;$('badge').textContent=warn
-    $('wait').textContent=lost?'Aktifkan Mirror peta di HP':'Menunggu peta'
+    $('wait').textContent=lost?'Tekan Nyalakan di HP':'Menunggu peta'
     minutes()
     if(nav&&nav.until<=now){nav=null;card(null)}
 }

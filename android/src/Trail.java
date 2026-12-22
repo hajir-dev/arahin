@@ -30,7 +30,7 @@ final class Trail {
     private static final ExecutorService network=Executors.newSingleThreadExecutor();
 
     static void find(LatLng to,String label){
-        silence();going=false;goal=to;name=label;road=null;at=null;failed=false;nextTry=0;strayed=0;tell();
+        silence();going=false;Ride.stop();goal=to;name=label;road=null;at=null;failed=false;nextTry=0;strayed=0;tell();
     }
     /** Motorcycle unless the car was chosen. */
     static boolean car(Context c){return Relay.pref(c,"car",false);}
@@ -48,7 +48,7 @@ final class Trail {
     /** What the watch may show: nothing before the start. */
     static LatLng target(){return going?goal:null;}
     static Road line(){return going?road:null;}
-    static void stop(){silence();going=false;goal=null;name="";road=null;at=null;failed=false;tell();}
+    static void stop(){silence();going=false;Ride.stop();goal=null;name="";road=null;at=null;failed=false;tell();}
     private static void tell(){if(changed!=null)changed.run();}
     /** Ends our own instructions on the watch and in the notification. */
     private static void silence(){

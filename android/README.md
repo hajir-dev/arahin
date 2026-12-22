@@ -28,7 +28,7 @@ Ketuk ikon jam → **Jenis jam** untuk memilih Huawei, Amazfit, Garmin, Wear OS 
 
 ## APK uji
 
-[APK uji lokal](out/Arahin-v0.16.0.apk) dibuat dari Java dan Android SDK. Paketnya `id.arahin.app`. Tidak perlu akun Arahin, backend, kunci Google Maps atau langganan. Mode notifikasi tidak memerlukan aplikasi di jam. Google Maps tetap menangani navigasi. Koneksi data dan ketersediaan rute mengikuti Google Maps.
+[APK uji lokal](out/Arahin-v0.17.0.apk) dibuat dari Java dan Android SDK. Paketnya `id.arahin.app`. Tidak perlu akun Arahin, backend, kunci Google Maps atau langganan. Mode notifikasi tidak memerlukan aplikasi di jam. Google Maps tetap menangani navigasi. Koneksi data dan ketersediaan rute mengikuti Google Maps.
 
 ## Cara menguji dengan Watch Fit 4 sambil berhenti
 
@@ -44,13 +44,13 @@ Ketuk ikon jam → **Jenis jam** untuk memilih Huawei, Amazfit, Garmin, Wear OS 
 [Mirror](src/Mirror.java) mengirim jalan di sekitar posisi HP, rute dan posisi sebagai garis ke [simulator jam](../watch/sim/server.mjs) di komputer. Belum ada pengiriman ke jam fisik.
 
 1. Hubungkan HP lewat USB dan jalankan `node watch/sim/server.mjs` dari akar proyek. Buka `http://localhost:8765`.
-2. Klik **Nyalakan di HP** di halaman itu, atau di HP ketuk ikon jam → **Mirror peta (uji)**. Hentikan dari tempat yang sama atau dari notifikasinya.
+2. Klik **Nyalakan di HP** di halaman itu. Hentikan dari notifikasinya di HP. Aplikasi tidak punya tombol untuk alat uji ini.
 
 Saat bergerak, peta berputar mengikuti arah jalan. Posisi ditampilkan sebagai panah. Rute GPX digambar bila tidak ada rute ke tujuan.
 
-Setelah tujuan dipilih, **Cari Rute** menampilkan rute di HP. **Mulai** memperbesar peta ke panah posisi, mengikuti perjalanan dan menampilkan rute di jam; pada build debug Mirror peta ikut menyala. Bagian rute yang sudah dilewati tidak digambar lagi. **Berhenti** mengakhirinya. Semuanya diatur [Trail](src/Trail.java). [Road](src/Road.java) meminta rute motor dari Valhalla, atau rute mobil dari [OSRM](https://project-osrm.org/). Petunjuk belokannya muncul di kartu, notifikasi dan jam. Bila navigasi Google Maps sedang berjalan, petunjuk Google Maps yang dipakai. Posisi dan tujuan dikirim setelah **Cari Rute** ditekan. Rute diminta ulang setelah keluar jalur lebih dari 5 detik. Kedua server ini untuk uji coba, bukan untuk distribusi.
+Setelah tujuan dipilih, **Cari Rute** menampilkan rute di HP. **Mulai** memperbesar peta ke panah posisi, mengikuti perjalanan dan mengirim petunjuk ke jam. Layanan [Ride](src/Ride.java) menjaga lokasi tetap terbaca saat layar mati, dengan notifikasi yang memuat tombol **Berhenti**. Bagian rute yang sudah dilewati tidak digambar lagi. **Berhenti** mengakhirinya. Semuanya diatur [Trail](src/Trail.java). [Road](src/Road.java) meminta rute motor dari Valhalla, atau rute mobil dari [OSRM](https://project-osrm.org/). Petunjuk belokannya muncul di kartu, notifikasi dan jam. Bila navigasi Google Maps sedang berjalan, petunjuk Google Maps yang dipakai. Posisi dan tujuan dikirim setelah **Cari Rute** ditekan. Rute diminta ulang setelah keluar jalur lebih dari 5 detik. Kedua server ini untuk uji coba, bukan untuk distribusi.
 
-Mirror memakai layanan latar depan, sehingga tetap berjalan saat Google Maps dibuka atau layar mati. Mode hemat daya tidak menghentikannya. Fitur ini hanya ada di build debug dan soketnya hanya menerima adb.
+Mirror memakai layanan latar depan, sehingga tetap berjalan saat Google Maps dibuka atau layar mati. Mode hemat daya tidak menghentikannya. Layanan ini hanya dapat dinyalakan lewat adb, dan soketnya hanya menerima adb.
 
 Jam selalu memakai **peta garis**, bukan gambar PNG. [Lines](src/Lines.java) mengambil jalan dari ubin vektor OpenFreeMap, lalu mengirim area 1,2 × 1,2 km sekali (sekitar 7 KB dalam pesan di bawah 1 KB). Setelah itu hanya posisi dan arah yang dikirim, paling besar 66 byte dalam uji. [map.js](../watch/entry/src/main/js/default/pages/index/map.js) yang menggambarnya pada ukuran layar Watch Fit 4 (408 × 480). Area baru dikirim setelah posisi lebih dari 300 m dari pusatnya.
 
@@ -58,7 +58,7 @@ Kecepatan kirim Wear Engine dan konsumsi baterai belum diukur.
 
 ## Lokasi perangkat · 0.6
 
-Titik biru di peta menunjukkan posisi HP beserta lingkaran akurasinya. Izin lokasi diminta sekali saat peta pertama dibuka. Ikon panah di atas tombol perbesar memusatkan peta dan mengikuti posisi. Geser peta untuk berhenti mengikuti. Titik menjadi abu-abu bila posisi tidak diperbarui selama 30 detik. Posisi dibaca dari GPS dan jaringan Android hanya selama peta terbuka atau Mirror peta aktif, tidak disimpan, dan tetap dibaca dalam mode hemat daya bila Mirror peta aktif. Tanpa izin, peta tetap berfungsi dengan tampilan awal Jakarta.
+Titik biru di peta menunjukkan posisi HP beserta lingkaran akurasinya. Izin lokasi diminta sekali saat peta pertama dibuka. Ikon panah di atas tombol perbesar memusatkan peta dan mengikuti posisi. Geser peta untuk berhenti mengikuti. Titik menjadi abu-abu bila posisi tidak diperbarui selama 30 detik. Posisi dibaca dari GPS dan jaringan Android hanya selama peta terbuka atau rute berjalan, termasuk dalam mode hemat daya, dan tidak disimpan. Alat uji Mirror juga membacanya selama dinyalakan. Tanpa izin, peta tetap berfungsi dengan tampilan awal Jakarta.
 
 ## Ikon Android · 0.5
 
@@ -99,4 +99,4 @@ Ketuk ikon baterai di samping tombol Cari Rute atau buka Pengaturan → Hemat da
 
 Gunakan JDK 17 atau lebih baru, Node 22, SDK Android platform 37.0 dan build-tools 36.0.0. Dari akar proyek jalankan `bash android/build.sh`. Di Mac ini Node tersedia lewat nvm. Skrip mengunduh SDK Xiaomi sekali dari situs resminya dan memeriksa checksum. Gradle wrapper membangun APK HP dan Wear OS, lalu menguji paket data dari Java di penerima JavaScript. Kunci lokal khusus pengujian dikecualikan dari Git.
 
-Versi 0.16.0 lulus 157 pemeriksaan Java, simulasi aplikasi Amazfit dan Xiaomi, 13 pemeriksaan logika penerima, 8 pemeriksaan halaman dengan SDK simulasi, 17 pemeriksaan peta garis dan 3 pemeriksaan jarak. Di emulator Android API 37, petunjuk rute motor terbaca lewat port Amazfit, dan pergantian bahasa saat rute berjalan sampai ke pesan jam. Pada versi 0.12.0, pilihan Garmin, Wear OS dan Xiaomi kembali ke mode notifikasi bila jam tidak ada. Satu perjalanan penuh dengan lokasi palsu diuji pada versi 0.11.2. Tanda tangan APK sama dengan versi 0.1. Belum diuji dengan perjalanan nyata, Huawei Health atau jam fisik. Gunakan petunjuk Google Maps sebagai acuan jika pesan terlambat atau tidak lengkap.
+Versi 0.17.0 lulus 157 pemeriksaan Java, simulasi aplikasi Amazfit dan Xiaomi, 13 pemeriksaan logika penerima, 8 pemeriksaan halaman dengan SDK simulasi, 17 pemeriksaan peta garis dan 3 pemeriksaan jarak. Di emulator Android API 37, petunjuk rute motor terbaca lewat port Amazfit, dan pergantian bahasa saat rute berjalan sampai ke pesan jam. Pada versi 0.12.0, pilihan Garmin, Wear OS dan Xiaomi kembali ke mode notifikasi bila jam tidak ada. Satu perjalanan penuh dengan lokasi palsu diuji pada versi 0.11.2. Tanda tangan APK sama dengan versi 0.1. Belum diuji dengan perjalanan nyata, Huawei Health atau jam fisik. Gunakan petunjuk Google Maps sebagai acuan jika pesan terlambat atau tidak lengkap.

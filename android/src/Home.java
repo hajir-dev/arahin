@@ -70,7 +70,7 @@ public class Home extends Activity {
     }
     void help(){
         if(saving){powerInfo();return;}
-        info(t("Quick guide","Panduan singkat"),t("Battery\nTap the battery icon next to Find Route to switch to power saving and focus on the watch.\n\nMap\nDrag, pinch or double tap to zoom. Search for a place or tap the map to choose a destination. Press Find Route to see the route, then Start to follow your position and show the route on the watch. Press Stop to end it. Directions appear on the card, in the notification and on the watch. If Google Maps is navigating, its directions are used. Motorcycle routes avoid toll roads. You can change the vehicle in Settings. When you press Find Route, your position and destination are sent to a public route server, and again when you leave the route: FOSSGIS Valhalla for motorcycles, OSRM for cars. The frame icon centres the destination, the route or your location.\n\nMy location\nThe blue dot is the position of the phone. Tap the arrow icon to let the map follow you, and drag the map to stop following. Location is read only while the map is open, a route is running or Map mirror is on, and is not stored.\n\nGPX route\nThe path icon opens GPX import and an example. Green marks the start, orange the end. This path is only a preview.\n\nWatch\nThe watch icon opens the watch type, connection and permissions. You can choose Huawei, Amazfit, Garmin, Wear OS or Xiaomi.\n\nMap privacy\nOpenFreeMap receives requests for the visible map area, including the area around your location and when you open a GPX file. Search words and your approximate position (about 1 km) are sent to Photon when you stop typing. Notification content and GPX files are not uploaded. Data © OpenStreetMap contributors and OpenMapTiles.","Baterai\nKetuk ikon baterai di samping tombol Cari Rute untuk beralih ke mode hemat daya dan fokus ke jam.\n\nPeta\nGeser, cubit atau ketuk dua kali untuk memperbesar. Cari lokasi atau ketuk peta untuk memilih tujuan. Tekan Cari Rute untuk melihat rutenya, lalu Mulai untuk mengikuti posisi dan menampilkan rute di jam. Tekan Berhenti untuk mengakhirinya. Petunjuk belokan muncul di kartu, notifikasi dan jam. Jika navigasi Google Maps berjalan, petunjuknya yang dipakai. Rute motor tidak melewati jalan tol. Kendaraan dapat diganti di Pengaturan. Saat Anda menekan Cari Rute, posisi dan tujuan dikirim ke server rute publik, juga ketika keluar dari rute: FOSSGIS Valhalla untuk motor, OSRM untuk mobil. Bingkai memusatkan tujuan, rute atau lokasi Anda.\n\nLokasi saya\nTitik biru menunjukkan posisi HP. Ketuk ikon panah agar peta mengikuti posisi, geser peta untuk berhenti mengikuti. Lokasi hanya dibaca saat peta terbuka, rute berjalan atau Mirror peta aktif, dan tidak disimpan.\n\nRute GPX\nIkon jalur membuka impor dan contoh GPX. Hijau menandai awal, oranye menandai akhir. Jalur ini hanya pratinjau.\n\nJam\nIkon jam membuka pilihan jenis jam, sambungan dan izin. Huawei, Amazfit, Garmin, Wear OS dan Xiaomi dapat dipilih.\n\nPrivasi peta\nOpenFreeMap menerima permintaan area peta yang terlihat, termasuk area di sekitar lokasi Anda dan saat membuka GPX. Kata pencarian dan perkiraan posisi Anda (sekitar 1 km) dikirim ke Photon saat Anda berhenti mengetik. Isi notifikasi dan file GPX tidak diunggah. Data © OpenStreetMap contributors dan OpenMapTiles."));
+        info(t("Quick guide","Panduan singkat"),t("Battery\nTap the battery icon next to Find Route to switch to power saving and focus on the watch.\n\nMap\nDrag, pinch or double tap to zoom. Search for a place or tap the map to choose a destination. Press Find Route to see the route, then Start to follow your position and show the route on the watch. Press Stop to end it. Directions appear on the card, in the notification and on the watch. If Google Maps is navigating, its directions are used. Motorcycle routes avoid toll roads. You can change the vehicle in Settings. When you press Find Route, your position and destination are sent to a public route server, and again when you leave the route: FOSSGIS Valhalla for motorcycles, OSRM for cars. The frame icon centres the destination, the route or your location.\n\nMy location\nThe blue dot is the position of the phone. Tap the arrow icon to let the map follow you, and drag the map to stop following. Location is read only while the map is open or a route is running, and is not stored.\n\nGPX route\nThe path icon opens GPX import and an example. Green marks the start, orange the end. This path is only a preview.\n\nWatch\nThe watch icon opens the watch type, connection and permissions. You can choose Huawei, Amazfit, Garmin, Wear OS or Xiaomi.\n\nMap privacy\nOpenFreeMap receives requests for the visible map area, including the area around your location and when you open a GPX file. Search words and your approximate position (about 1 km) are sent to Photon when you stop typing. Notification content and GPX files are not uploaded. Data © OpenStreetMap contributors and OpenMapTiles.","Baterai\nKetuk ikon baterai di samping tombol Cari Rute untuk beralih ke mode hemat daya dan fokus ke jam.\n\nPeta\nGeser, cubit atau ketuk dua kali untuk memperbesar. Cari lokasi atau ketuk peta untuk memilih tujuan. Tekan Cari Rute untuk melihat rutenya, lalu Mulai untuk mengikuti posisi dan menampilkan rute di jam. Tekan Berhenti untuk mengakhirinya. Petunjuk belokan muncul di kartu, notifikasi dan jam. Jika navigasi Google Maps berjalan, petunjuknya yang dipakai. Rute motor tidak melewati jalan tol. Kendaraan dapat diganti di Pengaturan. Saat Anda menekan Cari Rute, posisi dan tujuan dikirim ke server rute publik, juga ketika keluar dari rute: FOSSGIS Valhalla untuk motor, OSRM untuk mobil. Bingkai memusatkan tujuan, rute atau lokasi Anda.\n\nLokasi saya\nTitik biru menunjukkan posisi HP. Ketuk ikon panah agar peta mengikuti posisi, geser peta untuk berhenti mengikuti. Lokasi hanya dibaca saat peta terbuka atau rute berjalan, dan tidak disimpan.\n\nRute GPX\nIkon jalur membuka impor dan contoh GPX. Hijau menandai awal, oranye menandai akhir. Jalur ini hanya pratinjau.\n\nJam\nIkon jam membuka pilihan jenis jam, sambungan dan izin. Huawei, Amazfit, Garmin, Wear OS dan Xiaomi dapat dipilih.\n\nPrivasi peta\nOpenFreeMap menerima permintaan area peta yang terlihat, termasuk area di sekitar lokasi Anda dan saat membuka GPX. Kata pencarian dan perkiraan posisi Anda (sekitar 1 km) dikirim ke Photon saat Anda berhenti mengetik. Isi notifikasi dan file GPX tidak diunggah. Data © OpenStreetMap contributors dan OpenMapTiles."));
     }
     /** Permission alone is not enough: the reader must also be running. */
     boolean reading(){return readAccess() && Relay.active!=null;}
@@ -102,8 +102,6 @@ public class Home extends Activity {
             option(list,R.drawable.m_bell,t("Notifications","Notifikasi"),canSend(),v->{dialog.dismiss();permission();});
             option(list,R.drawable.m_read,t("Read access","Akses baca"),reading(),v->{dialog.dismiss();startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));});
             if("xiaomi".equalsIgnoreCase(Build.MANUFACTURER))option(list,R.drawable.m_refresh,t("Autostart","Mulai otomatis"),(Boolean)null,v->{dialog.dismiss();autostart();});
-            if(watch.installed(this)!=null)option(list,R.drawable.m_watch,t("Open ","Buka ")+watch.companion(),(Boolean)null,v->{dialog.dismiss();openApp(watch.installed(this),watch.companion());});
-            if(BuildConfig.DEBUG)option(list,R.drawable.m_map,t("Map mirror (test)","Mirror peta (uji)"),Mirror.running!=null,v->{dialog.dismiss();mirror();});
             if(watch.missing()==null)option(list,R.drawable.m_go,t("Direct connection","Sambungan langsung"),Watch.enabled(this),v->{dialog.dismiss();Watch.connect(this);});
             if(watch instanceof ZeppLink)list.addView(label(t("Code for Zepp: ","Kode untuk Zepp: ")+ZeppLink.code(this),14,INK,true));
         }else{
@@ -200,10 +198,6 @@ public class Home extends Activity {
         gap(row,10);row.addView(label(text,16,INK,false),flex());
         row.addView(label(on==null?"›":on?t("On","Aktif"):t("Off","Mati"),on==null?24:14,on==Boolean.FALSE?0xffb04d21:GREEN,true));list.addView(row);
     }
-    void openApp(String pkg,String name){
-        Intent i=getPackageManager().getLaunchIntentForPackage(pkg);
-        if(i==null)toast(name+t(" is not available"," belum tersedia"));else startActivity(i);
-    }
     void press(){
         if(Trail.going)end();
         else if(Trail.goal!=null && Trail.road!=null)begin();
@@ -217,20 +211,17 @@ public class Home extends Activity {
         Trail.find(atlas.destination,atlas.name);
         atlas.locate(false);atlas.last();refresh();
     }
-    /** Follows the position on the phone and, through the mirror, shows the route on the watch. */
+    /** Follows the position on the phone and sends directions to the watch, also with the screen off. */
     void begin(){
         Trail.begin();
-        if(BuildConfig.DEBUG && Mirror.running==null){Mirror.toggle(this);ownMirror=true;}
+        if(canLocate())Ride.start(this);
         atlas.locate(true);refresh();
     }
-    private static boolean ownMirror;
+    /** A route can also end from its notification. */
+    private boolean drove;
     void end(){
         if(Trail.goal==null)return;
-        boolean driven=Trail.going;
         Trail.stop();
-        if(ownMirror)Mirror.stop();
-        ownMirror=false;
-        if(driven && atlas!=null){atlas.locate(false);atlas.fit(true);}
         refresh();
     }
     boolean locationOn(){
@@ -482,16 +473,11 @@ public class Home extends Activity {
         atlas.locate(true);
         if(!atlas.located())toast(t("Finding location…","Mencari lokasi…"));
     }
-    void mirror(){
-        if(!canLocate()){askLocation(4);return;}
-        toast(Mirror.running==null?t("Mirror is on. Open the simulator on the computer.","Mirror aktif. Buka simulator di komputer."):t("Mirror stopped","Mirror dihentikan"));
-        Mirror.toggle(this);
-    }
     void tracking(boolean on){if(here!=null)here.setColorFilter(on?GREEN:INK);}
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
         if(atlas==null || code<2 || code>5 || names.length==0)return;
-        if(canLocate()){if(code==5)find();else if(code==4)mirror();else if(code==3)locate();else atlas.locate(atlas.idle());}
+        if(canLocate()){if(code==5)find();else if(code==3)locate();else atlas.locate(atlas.idle());}
         else if(code!=2 && !shouldShowRequestPermissionRationale(names[0])){
             toast(t("Allow Location in the app settings","Izinkan Lokasi di pengaturan aplikasi"));
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.fromParts("package",getPackageName(),null)));
@@ -633,6 +619,8 @@ public class Home extends Activity {
         boolean enabled=Relay.pref(this,"enabled",true);
         String status=!enabled?t("Paused","Dijeda"):!canSend()?t("Notifications off","Notifikasi mati"):!readAccess()?t("Maps access off","Akses Maps mati"):!reading()?t("Maps reader not running yet","Pembaca Maps belum aktif"):t("Ready","Siap");
         atlas.route();
+        if(drove && !Trail.going){atlas.locate(false);atlas.fit(true);}
+        drove=Trail.going;
         boolean going=Trail.goal!=null, driving=Trail.going;
         String trail=going?driving+Trail.state()+(Trail.road!=null)+Trail.failed+Trail.title()+"|"+Trail.eta():"";
         String coords=pin?atlas.coordinates():"";
