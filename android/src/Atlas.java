@@ -42,6 +42,7 @@ final class Atlas {
             ui.setLogoEnabled(false);ui.setAttributionEnabled(false);ui.setCompassEnabled(false);
             ui.setRotateGesturesEnabled(false);ui.setTiltGesturesEnabled(false);
             m.setMaxZoomPreference(19);
+            m.addOnCameraMoveStartedListener(why->{if(why==MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)home.foldCredit();});
             m.addOnMapClickListener(point->{
                 home.hideSearch();
                 // A stray touch must not replace the goal of a running route.
@@ -82,7 +83,7 @@ final class Atlas {
         home.theme.setContentDescription(Lang.t("View the path without a map","Lihat jalur tanpa peta"));
         home.theme.setTooltipText(home.theme.getContentDescription());
         home.theme.setOnClickListener(v->offline());
-        home.credit.setText(Lang.t("Loading map…","Memuat peta…"));
+        home.mapNote(Lang.t("Loading map…","Memuat peta…"));
     }
     private boolean switchingOffline;
     void offline(){
@@ -91,10 +92,13 @@ final class Atlas {
         view.removeCallbacks(timeout);
         map.setStyle(new Style.Builder().fromJson("{\"version\":8,\"sources\":{},\"layers\":[{\"id\":\"ground\",\"type\":\"background\",\"paint\":{\"background-color\":\"#e1eae6\"}}]}"),s->loaded(true));
     }
+    private boolean plain;
+    /** The street map is on screen, not the plain background. */
+    boolean online(){return ready && !plain;}
     void loaded(boolean offline){
         if(dead)return;
         switchingOffline=false;
-        ready=true;
+        ready=true;plain=offline;
         view.removeCallbacks(timeout);
         home.mapState(true,offline);
         render();

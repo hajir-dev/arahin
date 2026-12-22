@@ -30,6 +30,12 @@ final class Watch {
         for(Link l:LINKS)if(l.installed(c)!=null)return l;
         return LINKS[0];
     }
+    /** The first launch asks once. A watch chosen in an earlier version counts as an answer. */
+    static boolean asked(Context c){
+        android.content.SharedPreferences p=c.getSharedPreferences("options",0);
+        return p.contains("watch") || p.getBoolean("watchLater",false);
+    }
+    static void later(Context c){c.getSharedPreferences("options",0).edit().putBoolean("watchLater",true).apply();}
     static void choose(Context c,Link next){
         Link old=link(c);
         c.getSharedPreferences("options",0).edit().putString("watch",next.id).apply();

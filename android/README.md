@@ -11,7 +11,7 @@ Sebelum versi 0.14 aplikasi ini bernama M Navigation. Mulai 0.15 ID paketnya `id
 
 ## Lima jenis jam · 0.12
 
-Ketuk ikon jam → **Jenis jam** untuk memilih Huawei, Amazfit, Garmin, Wear OS atau Xiaomi/Redmi. Sebelum ada pilihan, aplikasi mengikuti aplikasi jam yang terpasang di HP.
+Ketuk ikon jam → **Jenis jam** untuk memilih Huawei, Amazfit, Garmin, Wear OS atau Xiaomi/Redmi. Saat pertama kali dibuka, aplikasi meminta pengguna memilih salah satunya dan menandai aplikasi jam yang sudah terpasang. Bila pengguna menekan **Pilih nanti**, aplikasi mengikuti aplikasi jam yang terpasang di HP.
 
 | Jam | Mode notifikasi | Sambungan langsung |
 |---|---|---|
@@ -28,7 +28,7 @@ Ketuk ikon jam → **Jenis jam** untuk memilih Huawei, Amazfit, Garmin, Wear OS 
 
 ## APK uji
 
-[APK uji lokal](out/Arahin-v0.15.0.apk) dibuat dari Java dan Android SDK. Paketnya `id.arahin.app`. Tidak perlu akun Arahin, backend, kunci Google Maps atau langganan. Mode notifikasi tidak memerlukan aplikasi di jam. Google Maps tetap menangani navigasi. Koneksi data dan ketersediaan rute mengikuti Google Maps.
+[APK uji lokal](out/Arahin-v0.16.0.apk) dibuat dari Java dan Android SDK. Paketnya `id.arahin.app`. Tidak perlu akun Arahin, backend, kunci Google Maps atau langganan. Mode notifikasi tidak memerlukan aplikasi di jam. Google Maps tetap menangani navigasi. Koneksi data dan ketersediaan rute mengikuti Google Maps.
 
 ## Cara menguji dengan Watch Fit 4 sambil berhenti
 
@@ -81,7 +81,7 @@ Ketuk ikon baterai di samping tombol Cari Rute atau buka Pengaturan → Hemat da
 - Bantuan peta ada di **Pengaturan → Panduan**. Ikon pengaturan dan jam membuka panel dengan bantuan masing-masing. Tekan lama ikon untuk membaca labelnya.
 - [Peta jalan](src/Atlas.java) memakai MapLibre Android dan [OpenFreeMap](https://openfreemap.org/quick_start/). Jakarta adalah tampilan awal sampai lokasi HP tersedia. Ketuk titik atau cari lokasi untuk memilih tujuan.
 - [Pencarian lokasi](src/Place.java) memakai server publik [Photon](https://photon.komoot.io/) dengan data OpenStreetMap. Permintaan dikirim 0,7 detik setelah pengguna berhenti mengetik, minimal 3 huruf, berisi kata pencarian dan posisi yang dibulatkan sekitar 1 km. Hasil yang namanya cocok didahulukan, lalu yang terdekat. Paling banyak enam hasil dalam jarak 100 km ditampilkan. **Tampilkan semua** membuka sisanya. Server ini hanya untuk pencarian sesekali. Sebelum distribusi, gunakan server sendiri.
-- Ikon lapisan mengganti tema. Ikon bingkai memusatkan titik, rute GPX atau lokasi HP. Saat pemuatan gaya peta gagal, gunakan ikon coba lagi. Area yang sedang dilihat dapat diketahui server peta melalui permintaan data jaringan. Data jalan © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) dan OpenMapTiles.
+- Ikon lapisan mengganti tema. Ikon bingkai memusatkan titik, rute GPX atau lokasi HP. Saat pemuatan gaya peta gagal, gunakan ikon coba lagi. Area yang sedang dilihat dapat diketahui server peta melalui permintaan data jaringan. Atribusi peta tampil 6 detik atau sampai peta digeser, lalu menjadi ikon info di pojok sesuai [pedoman OpenStreetMap](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines). Rinciannya juga ada di **Pengaturan → Data peta**. Data jalan © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) dan OpenMapTiles.
 - Ikon jalur di bilah atas membuka pilihan impor, contoh Jakarta, tampilkan dan hapus rute. Berkas GPX diproses lokal. Geometri GPX dan notifikasi tidak dikirim sebagai berkas ke penyedia peta. Peta ini tidak menunjukkan geometri rute Google Maps secara langsung.
 
 ## Petunjuk perjalanan
@@ -99,4 +99,4 @@ Ketuk ikon baterai di samping tombol Cari Rute atau buka Pengaturan → Hemat da
 
 Gunakan JDK 17 atau lebih baru, Node 22, SDK Android platform 37.0 dan build-tools 36.0.0. Dari akar proyek jalankan `bash android/build.sh`. Di Mac ini Node tersedia lewat nvm. Skrip mengunduh SDK Xiaomi sekali dari situs resminya dan memeriksa checksum. Gradle wrapper membangun APK HP dan Wear OS, lalu menguji paket data dari Java di penerima JavaScript. Kunci lokal khusus pengujian dikecualikan dari Git.
 
-Versi 0.15.0 lulus 157 pemeriksaan Java, simulasi aplikasi Amazfit dan Xiaomi, 13 pemeriksaan logika penerima, 8 pemeriksaan halaman dengan SDK simulasi, 17 pemeriksaan peta garis dan 3 pemeriksaan jarak. Di emulator Android API 37, petunjuk rute motor terbaca lewat port Amazfit, dan pergantian bahasa saat rute berjalan sampai ke pesan jam. Pada versi 0.12.0, pilihan Garmin, Wear OS dan Xiaomi kembali ke mode notifikasi bila jam tidak ada. Satu perjalanan penuh dengan lokasi palsu diuji pada versi 0.11.2. Tanda tangan APK sama dengan versi 0.1. Belum diuji dengan perjalanan nyata, Huawei Health atau jam fisik. Gunakan petunjuk Google Maps sebagai acuan jika pesan terlambat atau tidak lengkap.
+Versi 0.16.0 lulus 157 pemeriksaan Java, simulasi aplikasi Amazfit dan Xiaomi, 13 pemeriksaan logika penerima, 8 pemeriksaan halaman dengan SDK simulasi, 17 pemeriksaan peta garis dan 3 pemeriksaan jarak. Di emulator Android API 37, petunjuk rute motor terbaca lewat port Amazfit, dan pergantian bahasa saat rute berjalan sampai ke pesan jam. Pada versi 0.12.0, pilihan Garmin, Wear OS dan Xiaomi kembali ke mode notifikasi bila jam tidak ada. Satu perjalanan penuh dengan lokasi palsu diuji pada versi 0.11.2. Tanda tangan APK sama dengan versi 0.1. Belum diuji dengan perjalanan nyata, Huawei Health atau jam fisik. Gunakan petunjuk Google Maps sebagai acuan jika pesan terlambat atau tidak lengkap.

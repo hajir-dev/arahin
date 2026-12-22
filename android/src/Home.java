@@ -17,7 +17,7 @@ public class Home extends Activity {
     static final int INK=0xff102f37,GREEN=0xff007563,MINT=0xff74edc1,SOFT=0xffedf4f1,WHITE=Color.WHITE;
     TextView mode,title,detail,summary,launch,credit;
     ImageView turn;
-    ImageButton remove,watch,theme,here;
+    ImageButton remove,watch,theme,here,about;
     ProgressBar progress;
     Atlas atlas;
     boolean saving;
@@ -120,8 +120,40 @@ public class Home extends Activity {
             toggle(list,"buzz",t("Distance alerts","Peringatan jarak"),true);
             if(!saving)toggle(list,"phoneBuzz",t("Phone vibration","Getaran HP"),false);
             option(list,R.drawable.m_info,t("Guide","Panduan"),(Boolean)null,v->{dialog.dismiss();help();});
+            option(list,R.drawable.m_map,t("Map data","Data peta"),(Boolean)null,v->{dialog.dismiss();mapData();});
         }
         ScrollView scroll=new ScrollView(this);scroll.addView(list);dialog.setView(scroll);dialog.show();
+    }
+    private AlertDialog first;
+    /** First launch: which watch does the user have? The location question follows, so only one is on screen. */
+    void welcome(){
+        LinearLayout list=group(true);list.setPadding(dp(20),dp(20),dp(20),dp(12));
+        list.addView(label(t("Choose your watch","Pilih jam Anda"),21,INK,true));
+        TextView why=label(t("Directions appear on this watch. You can change it later with the watch icon.","Petunjuk arah akan tampil di jam ini. Anda dapat menggantinya nanti lewat ikon jam."),14,0xff48636a,false);
+        why.setPadding(0,dp(6),0,dp(10));list.addView(why);
+        for(Link l:Watch.LINKS){
+            LinearLayout row=group(false),words=group(true);row.setMinimumHeight(dp(62));row.setPadding(dp(14),dp(8),dp(14),dp(8));
+            row.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x22007465),box(SOFT,14),null));
+            ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.m_watch);mark.setColorFilter(GREEN);
+            row.addView(mark,dp(26),dp(26));gap(row,12);
+            boolean here=l.installed(this)!=null;
+            words.addView(label(l.label(),16,INK,true));
+            words.addView(label(t("Uses ","Memakai ")+l.companion()+(here?t(" · installed"," · terpasang"):""),13,here?GREEN:0xff48636a,here));
+            row.addView(words,flex());
+            row.setOnClickListener(v->{Watch.choose(this,l);welcomed();});
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(8);list.addView(row,p);
+        }
+        TextView later=label(t("Choose later","Pilih nanti"),15,GREEN,true);
+        later.setGravity(Gravity.CENTER);later.setMinHeight(dp(48));
+        later.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x22007465),null,box(WHITE,14)));
+        later.setOnClickListener(v->{Watch.later(this);welcomed();});list.addView(later,-1,-2);
+        ScrollView scroll=new ScrollView(this);scroll.addView(list);
+        first=new AlertDialog.Builder(this).setView(scroll).setCancelable(false).create();first.show();
+    }
+    private void welcomed(){
+        first.dismiss();first=null;rendered=null;refresh();
+        if(atlas.online())creditTimer();
+        firstLocation();
     }
     void brands(){
         String[] names=new String[Watch.LINKS.length];int now=0;
@@ -386,10 +418,11 @@ public class Home extends Activity {
         floatAt(frame,controls,Gravity.BOTTOM|Gravity.END,14,36);
         credit=label("© OpenStreetMap · OpenMapTiles · OpenFreeMap",10,INK,false);
         credit.setPadding(dp(7),dp(4),dp(7),dp(4));credit.setBackground(box(0xecffffff,7));
-        credit.setOnClickListener(v->{
-            try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.openstreetmap.org/copyright")));}
-            catch(ActivityNotFoundException e){help();}
-        });
+        credit.setOnClickListener(v->mapData());
+        about=icon(R.drawable.m_info,t("Map data","Data peta"),v->mapData());
+        about.setPadding(dp(14),dp(14),dp(14),dp(14));about.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        about.setBackground(new InsetDrawable(box(0xd9ffffff,12),dp(12)));about.setVisibility(View.GONE);
+        frame.addView(about,new FrameLayout.LayoutParams(dp(48),dp(48),Gravity.BOTTOM|Gravity.START));
         floatAt(frame,credit,Gravity.BOTTOM|Gravity.START,8,6);
         progress=new ProgressBar(this);floatAt(frame,progress,Gravity.CENTER,0,0);
         LinearLayout footer=group(true);footer.setPadding(dp(15),dp(13),dp(15),dp(10));
@@ -429,10 +462,12 @@ public class Home extends Activity {
             }
         });
         refresh();
-        if(!canLocate() && !getPreferences(0).getBoolean("askedLocation",false)){
-            getPreferences(0).edit().putBoolean("askedLocation",true).apply();
-            askLocation(2);
-        }
+        if(Watch.asked(this))firstLocation();else welcome();
+    }
+    private void firstLocation(){
+        if(canLocate() || getPreferences(0).getBoolean("askedLocation",false))return;
+        getPreferences(0).edit().putBoolean("askedLocation",true).apply();
+        askLocation(2);
     }
     boolean canLocate(){
         return checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)==0 ||
@@ -521,7 +556,35 @@ public class Home extends Activity {
         theme.setContentDescription(offline?t("Reload the map","Muat ulang peta"):t("Change map style","Ganti gaya peta"));
         theme.setTooltipText(theme.getContentDescription());
         theme.setOnClickListener(v->{if(offline)atlas.style();else atlas.theme();});
-        credit.setText(offline?t("Map not available","Peta tidak tersedia"):"© OpenStreetMap · OpenMapTiles · OpenFreeMap");
+        if(offline)mapNote(t("Map not available","Peta tidak tersedia"));
+        else{mapNote(null);if(loaded)creditTimer();}
+    }
+    private boolean folded;
+    private final Runnable fold=this::foldCredit;
+    /** A message takes the place of the credit, or null for the credit itself. */
+    void mapNote(String text){
+        credit.setText(text==null?"© OpenStreetMap · OpenMapTiles · OpenFreeMap":text);
+        boolean small=folded && text==null;
+        credit.setVisibility(small?View.GONE:View.VISIBLE);about.setVisibility(small?View.VISIBLE:View.GONE);
+    }
+    /** OpenStreetMap allows a collapsed credit after five seconds or when the map is moved, if the licence stays easy to find. */
+    void creditTimer(){
+        handler.removeCallbacks(fold);
+        if(!folded && first==null)handler.postDelayed(fold,6000);
+    }
+    void foldCredit(){
+        if(folded || !atlas.online())return;
+        handler.removeCallbacks(fold);folded=true;mapNote(null);
+    }
+    void mapData(){
+        new AlertDialog.Builder(this).setTitle(t("Map data","Data peta")).setMessage(t(
+            "Map, search and routes use data © OpenStreetMap contributors, available under the Open Database License (ODbL).\n\nMap tiles: OpenFreeMap, © OpenMapTiles\nSearch: Photon by komoot\nMotorcycle routes: Valhalla by FOSSGIS\nCar routes: OSRM",
+            "Peta, pencarian dan rute memakai data © kontributor OpenStreetMap, tersedia di bawah Open Database License (ODbL).\n\nUbin peta: OpenFreeMap, © OpenMapTiles\nPencarian: Photon oleh komoot\nRute motor: Valhalla oleh FOSSGIS\nRute mobil: OSRM"))
+            .setPositiveButton(t("Close","Tutup"),null)
+            .setNeutralButton(t("View licence","Lihat lisensi"),(d,i)->{
+                try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.openstreetmap.org/copyright")));}
+                catch(ActivityNotFoundException e){toast("openstreetmap.org/copyright");}
+            }).show();
     }
     void routes(){
         String[] choices=Gpx.active==null?new String[]{t("Import GPX","Impor GPX"),t("Jakarta example","Contoh Jakarta")}:new String[]{t("Import GPX","Impor GPX"),t("Jakarta example","Contoh Jakarta"),t("Show route","Tampilkan rute"),t("Remove route","Hapus rute")};
@@ -615,7 +678,7 @@ public class Home extends Activity {
         handler.removeCallbacks(tick);handler.removeCallbacks(reconnect);if(atlas!=null)atlas.pause();super.onPause();
     }
     @Override protected void onStop(){if(atlas!=null)atlas.view.onStop();super.onStop();}
-    @Override protected void onDestroy(){if(atlas!=null)atlas.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){handler.removeCallbacks(fold);if(first!=null)first.dismiss();if(atlas!=null)atlas.destroy();super.onDestroy();}
     @Override public void onLowMemory(){super.onLowMemory();if(atlas!=null)atlas.view.onLowMemory();}
     @Override protected void onSaveInstanceState(Bundle out){
         super.onSaveInstanceState(out);
