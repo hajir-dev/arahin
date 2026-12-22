@@ -10,6 +10,8 @@ import java.util.List;
 /** Xiaomi wearable SDK through Mi Fitness. The watch app has our package name and is signed with the same key. */
 final class XiaomiLink extends Link {
     XiaomiLink(){super("xiaomi","Xiaomi / Redmi watch","Jam Xiaomi / Redmi","Mi Fitness","com.xiaomi.wearable","com.mi.health");}
+    /** Mi Fitness may ask for permission first. */
+    @Override long patience(){return 60000;}
     private interface Found{void use(Node node);}
     private void find(Context c,Found use,Done done){
         if(installed(c)==null){done.done(false,"Mi Fitness is not installed","Mi Fitness belum terpasang");return;}

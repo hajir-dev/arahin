@@ -4,7 +4,7 @@
     "appId": 1047931,
     "appName": "Arahin",
     "appType": "app",
-    "version": {"code": 4, "name": "0.15.0"},
+    "version": {"code": 5, "name": "0.18.0"},
     "icon": "icon.png",
     "vender": "Arahin",
     "description": "Directions from Arahin on the phone"

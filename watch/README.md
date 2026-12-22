@@ -2,7 +2,7 @@
 
 | Jam | Sumber | Hasil build | Status |
 |---|---|---|---|
-| Wear OS 3+ | [android/wear](../android/wear) | `android/out/Arahin-WearOS-v0.17.0.apk` | Terbangun. Tampilan diperiksa di emulator HP berukuran jam. |
+| Wear OS 3+ | [android/wear](../android/wear) | `android/out/Arahin-WearOS-v0.19.0.apk` | Terbangun. Tampilan diperiksa di emulator HP berukuran jam. |
 | Amazfit, Zepp OS 3+ | [zepp](zepp) | `watch/out/Arahin-Amazfit.zab` | Terbangun. Lulus simulasi. |
 | Xiaomi/Redmi, Vela | [xiaomi](xiaomi) | `watch/out/Arahin-Xiaomi.rpk` | Terbangun. Lulus simulasi. |
 | Garmin | [garmin](garmin) | `watch/out/Arahin-Garmin-*.prg` | Belum pernah dikompilasi. Perlu Connect IQ SDK. |
@@ -12,7 +12,7 @@ Belum ada yang diuji di jam fisik. Bangun Wear OS dengan `bash android/build.sh`
 
 ## Memasang
 
-- **Wear OS:** aktifkan debug nirkabel di jam, lalu `adb -s ALAMAT_JAM install android/out/Arahin-WearOS-v0.17.0.apk`. APK HP dan jam harus memakai kunci yang sama.
+- **Wear OS:** aktifkan debug nirkabel di jam, lalu `adb -s ALAMAT_JAM install android/out/Arahin-WearOS-v0.19.0.apk`. APK HP dan jam harus memakai kunci yang sama.
 - **Amazfit:** daftarkan aplikasi di konsol Zepp, ganti `appId` di [app.json](zepp/app.json), lalu jalankan `npx zeus login` dan `npx zeus preview` di folder zepp. Pindai kodenya dengan mode pengembang Zepp. Setelah itu isi kode pasangan dari HP di pengaturan aplikasi Arahin dalam Zepp.
 - **Xiaomi/Redmi:** paket RPK memakai nama paket dan kunci yang sama dengan APK HP, sesuai [syarat Xiaomi](https://iot.mi.com/vela/quickapp/en/features/network/interconnect.html). Pemasangan bergantung pada model, wilayah dan firmware. Tidak semua model menerima aplikasi pihak ketiga.
 - **Garmin:** pasang Connect IQ SDK dan profil perangkat lewat SDK Manager (perlu akun Garmin), masukkan `monkeyc` ke PATH, jalankan skrip build, lalu salin PRG yang sesuai ke `GARMIN/APPS` lewat USB. Model yang disiapkan: Forerunner 255, 255 Music, 265, 965, Venu 3 dan vívoactive 6.

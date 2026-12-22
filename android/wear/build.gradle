@@ -8,8 +8,8 @@ android {
         applicationId 'id.arahin.app'
         minSdk 30
         targetSdk 36
-        versionCode 100025
-        versionName '0.17.0'
+        versionCode 100027
+        versionName '0.19.0'
     }
     signingConfigs {
         debug { storeFile rootProject.file('debug.jks'); storePassword 'android'; keyAlias 'local'; keyPassword 'android' }

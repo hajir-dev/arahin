@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 export JAVA_HOME="${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/build-tools/36.0.0:$PATH"
-version=0.17.0
+version=0.19.0
 if [ ! -f debug.jks ]; then
   keytool -genkeypair -keystore debug.jks -storepass android -keypass android -alias local -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Arahin Local Debug"
 fi

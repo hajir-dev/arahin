@@ -1,1 +1,1 @@
-{"name":"arahin-zepp","version":"0.15.0","private":true,"scripts":{"build":"zeus build"},"dependencies":{"@zeppos/zml":"0.0.50"},"devDependencies":{"@zeppos/zeus-cli":"1.10.3"}}
+{"name":"arahin-zepp","version":"0.18.0","private":true,"scripts":{"build":"zeus build"},"dependencies":{"@zeppos/zml":"0.0.50"},"devDependencies":{"@zeppos/zeus-cli":"1.10.3"}}

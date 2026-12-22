@@ -22,13 +22,14 @@ Ketuk ikon jam → **Jenis jam** untuk memilih Huawei, Amazfit, Garmin, Wear OS 
 | Xiaomi/Redmi | Mi Fitness | [SDK wearable Xiaomi](links/XiaomiLink.java) lewat Mi Fitness |
 
 - Mode notifikasi tidak memerlukan aplikasi di jam. Sambungan langsung memerlukan [aplikasi jam](../watch/README.md).
+- Setiap kali jenis jam dipilih, aplikasi mencoba sambungan langsung dan menampilkan hasilnya. Bila gagal, mode notifikasi dipakai dan tombol **Notifikasi uji** menunjukkan apakah jam menerimanya. Percobaan dapat diulang lewat ikon jam → **Sambungan langsung**.
 - [Watch](links/Watch.java) hanya mengirim petunjuk terbaru dan mencoba ulang dua kali. Dalam mode hemat daya, notifikasi HP dihilangkan hanya setelah jam terbukti menerima pesan dalam 60 detik terakhir.
 - Port Amazfit hanya terbuka di HP itu sendiri (127.0.0.1:47931) dan menolak permintaan tanpa kode, karena aplikasi lain di HP juga dapat mencobanya.
 - Peta garis belum dikirim ke jam mana pun. Jam menerima arah, jarak, nama jalan, ETA, getaran, ikon dan garis GPX.
 
 ## APK uji
 
-[APK uji lokal](out/Arahin-v0.17.0.apk) dibuat dari Java dan Android SDK. Paketnya `id.arahin.app`. Tidak perlu akun Arahin, backend, kunci Google Maps atau langganan. Mode notifikasi tidak memerlukan aplikasi di jam. Google Maps tetap menangani navigasi. Koneksi data dan ketersediaan rute mengikuti Google Maps.
+[APK uji lokal](out/Arahin-v0.19.0.apk) dibuat dari Java dan Android SDK. Paketnya `id.arahin.app`. Tidak perlu akun Arahin, backend, kunci Google Maps atau langganan. Mode notifikasi tidak memerlukan aplikasi di jam. Google Maps tetap menangani navigasi. Koneksi data dan ketersediaan rute mengikuti Google Maps.
 
 ## Cara menguji dengan Watch Fit 4 sambil berhenti
 
@@ -62,7 +63,7 @@ Titik biru di peta menunjukkan posisi HP beserta lingkaran akurasinya. Izin loka
 
 ## Ikon Android · 0.5
 
-Kontrol peta, panel izin, pengaturan dan mode hemat daya menggunakan [Phosphor Icons](https://github.com/phosphor-icons/core) versi 2.1.1. Ikon launcher memakai kompas. Arah manuver di kartu memakai panah tebal. Teks notifikasi dan pesan jam tetap memakai karakter panah agar terbaca saat hanya teks yang diteruskan.
+Kontrol peta, panel izin, pengaturan dan mode hemat daya menggunakan [Phosphor Icons](https://github.com/phosphor-icons/core) versi 2.1.1. Ikon aplikasi adalah gambar sendiri: huruf A sebagai panah navigasi dengan jalan di tengahnya. Sumber SVG ada di [art](../art), dan `java android/tools/Logo.java` membuat ulang semua ukurannya untuk HP dan jam. Arah manuver di kartu memakai panah tebal. Teks notifikasi dan pesan jam tetap memakai karakter panah agar terbaca saat hanya teks yang diteruskan.
 
 [Lisensi MIT](src/main/assets/licenses/Phosphor-Icons.txt) disertakan di APK. Ikon sudah berbentuk VectorDrawable lokal dan tidak membutuhkan jaringan. Untuk membuat ulang berkas, unduh paket npm `@phosphor-icons/core@2.1.1`, ekstrak, lalu jalankan `node android/tools/icons.mjs /lokasi/package` dari akar proyek.
 
@@ -99,4 +100,4 @@ Ketuk ikon baterai di samping tombol Cari Rute atau buka Pengaturan → Hemat da
 
 Gunakan JDK 17 atau lebih baru, Node 22, SDK Android platform 37.0 dan build-tools 36.0.0. Dari akar proyek jalankan `bash android/build.sh`. Di Mac ini Node tersedia lewat nvm. Skrip mengunduh SDK Xiaomi sekali dari situs resminya dan memeriksa checksum. Gradle wrapper membangun APK HP dan Wear OS, lalu menguji paket data dari Java di penerima JavaScript. Kunci lokal khusus pengujian dikecualikan dari Git.
 
-Versi 0.17.0 lulus 157 pemeriksaan Java, simulasi aplikasi Amazfit dan Xiaomi, 13 pemeriksaan logika penerima, 8 pemeriksaan halaman dengan SDK simulasi, 17 pemeriksaan peta garis dan 3 pemeriksaan jarak. Di emulator Android API 37, petunjuk rute motor terbaca lewat port Amazfit, dan pergantian bahasa saat rute berjalan sampai ke pesan jam. Pada versi 0.12.0, pilihan Garmin, Wear OS dan Xiaomi kembali ke mode notifikasi bila jam tidak ada. Satu perjalanan penuh dengan lokasi palsu diuji pada versi 0.11.2. Tanda tangan APK sama dengan versi 0.1. Belum diuji dengan perjalanan nyata, Huawei Health atau jam fisik. Gunakan petunjuk Google Maps sebagai acuan jika pesan terlambat atau tidak lengkap.
+Versi 0.19.0 lulus 157 pemeriksaan Java, simulasi aplikasi Amazfit dan Xiaomi, 13 pemeriksaan logika penerima, 8 pemeriksaan halaman dengan SDK simulasi, 17 pemeriksaan peta garis dan 3 pemeriksaan jarak. Di emulator Android API 37, petunjuk rute motor terbaca lewat port Amazfit, dan pergantian bahasa saat rute berjalan sampai ke pesan jam. Pada versi 0.12.0, pilihan Garmin, Wear OS dan Xiaomi kembali ke mode notifikasi bila jam tidak ada. Satu perjalanan penuh dengan lokasi palsu diuji pada versi 0.11.2. Tanda tangan APK sama dengan versi 0.1. Belum diuji dengan perjalanan nyata, Huawei Health atau jam fisik. Gunakan petunjuk Google Maps sebagai acuan jika pesan terlambat atau tidak lengkap.

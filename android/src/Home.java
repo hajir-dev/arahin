@@ -102,7 +102,10 @@ public class Home extends Activity {
             option(list,R.drawable.m_bell,t("Notifications","Notifikasi"),canSend(),v->{dialog.dismiss();permission();});
             option(list,R.drawable.m_read,t("Read access","Akses baca"),reading(),v->{dialog.dismiss();startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));});
             if("xiaomi".equalsIgnoreCase(Build.MANUFACTURER))option(list,R.drawable.m_refresh,t("Autostart","Mulai otomatis"),(Boolean)null,v->{dialog.dismiss();autostart();});
-            if(watch.missing()==null)option(list,R.drawable.m_go,t("Direct connection","Sambungan langsung"),Watch.enabled(this),v->{dialog.dismiss();Watch.connect(this);});
+            option(list,R.drawable.m_go,t("Direct connection","Sambungan langsung"),Watch.enabled(this),v->{
+                dialog.dismiss();
+                if(Watch.enabled(this)){Watch.disconnect(this);toast(Watch.status());refresh();}else connect(null);
+            });
             if(watch instanceof ZeppLink)list.addView(label(t("Code for Zepp: ","Kode untuk Zepp: ")+ZeppLink.code(this),14,INK,true));
         }else{
             option(list,vehicleIcon(),t("Vehicle","Kendaraan"),Trail.car(this)?t("Car","Mobil"):t("Motorcycle","Motor"),v->{dialog.dismiss();vehicle();});
@@ -138,26 +141,61 @@ public class Home extends Activity {
             words.addView(label(l.label(),16,INK,true));
             words.addView(label(t("Uses ","Memakai ")+l.companion()+(here?t(" · installed"," · terpasang"):""),13,here?GREEN:0xff48636a,here));
             row.addView(words,flex());
-            row.setOnClickListener(v->{Watch.choose(this,l);welcomed();});
+            row.setOnClickListener(v->{Watch.choose(this,l);welcomed(true);});
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(8);list.addView(row,p);
         }
         TextView later=label(t("Choose later","Pilih nanti"),15,GREEN,true);
         later.setGravity(Gravity.CENTER);later.setMinHeight(dp(48));
         later.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x22007465),null,box(WHITE,14)));
-        later.setOnClickListener(v->{Watch.later(this);welcomed();});list.addView(later,-1,-2);
+        later.setOnClickListener(v->{Watch.later(this);welcomed(false);});list.addView(later,-1,-2);
         ScrollView scroll=new ScrollView(this);scroll.addView(list);
         first=new AlertDialog.Builder(this).setView(scroll).setCancelable(false).create();first.show();
     }
-    private void welcomed(){
+    private void welcomed(boolean chosen){
         first.dismiss();first=null;rendered=null;refresh();
         if(atlas.online())creditTimer();
-        firstLocation();
+        if(chosen)connect(this::firstLocation);else firstLocation();
+    }
+    private AlertDialog trying;
+    /** Tries the chosen watch and shows what happened. Without a direct connection a test notification shows whether the watch gets them. */
+    void connect(Runnable after){
+        Link link=Watch.link(this);
+        LinearLayout body=group(true);body.setPadding(dp(22),dp(20),dp(22),dp(4));
+        body.addView(label(link.label(),21,INK,true));
+        TextView text=label(t("Connecting…","Menyambungkan…"),15,INK,false);text.setPadding(0,dp(10),0,dp(10));body.addView(text);
+        ProgressBar wait=new ProgressBar(this);body.addView(wait,dp(36),dp(36));
+        AlertDialog dialog=new AlertDialog.Builder(this).setView(body)
+            .setPositiveButton(t("Close","Tutup"),null).setNegativeButton(t("Try again","Coba lagi"),null)
+            .setNeutralButton(t("Test notification","Notifikasi uji"),null).create();
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.setOnDismissListener(d->{if(trying==dialog)trying=null;if(!isFinishing() && !isDestroyed()){refresh();if(after!=null)after.run();}});
+        trying=dialog;dialog.show();
+        Button again=dialog.getButton(AlertDialog.BUTTON_NEGATIVE),test=dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+        test.setOnClickListener(v->{
+            // The permission screen covers the dialog, so the button can be used again afterwards.
+            if(!canSend()){permission();return;}
+            Relay.test(this);
+            text.setText(t("Test notification sent. Look at your watch.\n\nNothing there? Allow Arahin in the notification settings of ","Notifikasi uji terkirim. Lihat jam Anda.\n\nTidak muncul? Izinkan Arahin di pengaturan notifikasi ")+link.companion()+t(", and check that Do not disturb is off on the watch.",", dan pastikan mode Jangan ganggu di jam mati."));
+        });
+        Runnable run=()->{
+            again.setVisibility(View.GONE);test.setVisibility(View.GONE);wait.setVisibility(View.VISIBLE);
+            text.setText(t("Connecting…","Menyambungkan…"));
+            Watch.connect(this,(ok,en,id)->{
+                if(trying!=dialog)return;
+                wait.setVisibility(View.GONE);again.setVisibility(ok?View.GONE:View.VISIBLE);
+                // Without the companion app nothing forwards notifications either.
+                boolean absent=link.installed(this)==null && !(link instanceof WearLink);
+                test.setVisibility(ok || absent?View.GONE:View.VISIBLE);
+                text.setText(t(en,id)+(ok?"":absent?t("\n\nInstall it and pair the watch, then try again.","\n\nPasang dan hubungkan jamnya, lalu coba lagi."):t("\n\nDirections go to the watch as notifications.","\n\nPetunjuk dikirim ke jam sebagai notifikasi.")));
+            });
+        };
+        again.setOnClickListener(v->run.run());run.run();
     }
     void brands(){
         String[] names=new String[Watch.LINKS.length];int now=0;
         for(int i=0;i<names.length;i++){names[i]=Watch.LINKS[i].label();if(Watch.LINKS[i]==Watch.link(this))now=i;}
         new AlertDialog.Builder(this).setTitle(t("Watch type","Jenis jam")).setSingleChoiceItems(names,now,(d,i)->{
-            d.dismiss();Watch.choose(this,Watch.LINKS[i]);rendered=null;refresh();panel(true);
+            d.dismiss();Watch.choose(this,Watch.LINKS[i]);rendered=null;refresh();connect(()->panel(true));
         }).setNegativeButton(t("Cancel","Batal"),null).show();
     }
     private int vehicleIcon(){return Trail.car(this)?R.drawable.m_car:R.drawable.m_motorcycle;}
@@ -377,7 +415,7 @@ public class Home extends Activity {
             v.setPadding(w.getSystemWindowInsetLeft(),w.getSystemWindowInsetTop(),w.getSystemWindowInsetRight(),w.getSystemWindowInsetBottom());return w;
         });
         LinearLayout bar=group(false);bar.setPadding(dp(16),dp(7),dp(6),dp(7));
-        ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.m_compass);logo.setColorFilter(MINT);
+        ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.logo);
         logo.setBackground(box(INK,12));logo.setPadding(dp(4),dp(4),dp(4),dp(4));bar.addView(logo,dp(37),dp(37));
         gap(bar,8);
         TextView brand=label("Arahin",19,INK,true);brand.setSingleLine();brand.setGravity(Gravity.CENTER_VERTICAL);
@@ -666,7 +704,7 @@ public class Home extends Activity {
         handler.removeCallbacks(tick);handler.removeCallbacks(reconnect);if(atlas!=null)atlas.pause();super.onPause();
     }
     @Override protected void onStop(){if(atlas!=null)atlas.view.onStop();super.onStop();}
-    @Override protected void onDestroy(){handler.removeCallbacks(fold);if(first!=null)first.dismiss();if(atlas!=null)atlas.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){handler.removeCallbacks(fold);if(first!=null)first.dismiss();if(trying!=null)trying.dismiss();if(atlas!=null)atlas.destroy();super.onDestroy();}
     @Override public void onLowMemory(){super.onLowMemory();if(atlas!=null)atlas.view.onLowMemory();}
     @Override protected void onSaveInstanceState(Bundle out){
         super.onSaveInstanceState(out);

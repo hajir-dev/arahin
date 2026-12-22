@@ -92,6 +92,13 @@ public class Relay extends NotificationListenerService {
             .setLocalOnly(Watch.phoneOnly(c)).setTimeoutAfter(90000).setOnlyAlertOnce(saving || !pulse).build();
         nm.notify(id,msg);
     }
+    /** Shows whether the watch app on the phone forwards our notifications. */
+    static void test(Context c){
+        channel(c);
+        manager(c).notify(43,new Notification.Builder(c,CHANNEL).setSmallIcon(R.drawable.m_notification)
+            .setContentTitle(Lang.t("Arahin test","Uji Arahin")).setContentText(Lang.t("Directions will look like this on your watch.","Petunjuk arah akan tampil seperti ini di jam."))
+            .setCategory(Notification.CATEGORY_NAVIGATION).setTimeoutAfter(60000).build());
+    }
     static Bitmap original;
     void readIcon(Notification n,Guide g) {
         original=null;

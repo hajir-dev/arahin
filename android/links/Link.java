@@ -29,6 +29,10 @@ abstract class Link {
     String missing(){return null;}
     /** Asks for the permission of the platform and looks for the watch. */
     abstract void connect(Activity a,Done done);
+    /** For a build that cannot connect directly: what the companion app can still tell. Never reports success. */
+    void look(Context c,Done done){done.done(false,missing(),missing());}
+    /** How long connect may take, including a permission screen of the companion app. */
+    long patience(){return 20000;}
     abstract void send(Context c,byte[] data,Done done);
     void stop(Context c){}
     /** Steps for the notification mode and for the watch app. */
