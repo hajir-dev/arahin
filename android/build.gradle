@@ -1,0 +1,51 @@
+plugins { id 'com.android.application' version '9.0.1' }
+// Not on Maven. build.sh downloads it from Xiaomi and checks it.
+def xiaomi = file('libs/xms-wearable-lib_1.4_release.aar')
+android {
+    namespace 'id.arahin.app'
+    compileSdk 37
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'id.arahin.app'
+        minSdk 26
+        targetSdk 36
+        versionCode 22
+        versionName '0.15.0'
+        def appId = providers.gradleProperty('huaweiAppId').getOrElse('')
+        def peer = providers.gradleProperty('watchFingerprint').getOrElse('')
+        if (!(appId ==~ /[0-9]*/) || !(peer ==~ /[a-fA-F0-9:]*/)) throw new GradleException('Invalid Huawei configuration')
+        manifestPlaceholders = [huaweiId:"appid=${appId}"]
+        buildConfigField 'String', 'WATCH_CERT', '"'+peer+'"'
+        buildConfigField 'boolean', 'HUAWEI_READY', ''+(!appId.empty && peer.replace(':','').size()==64)
+    }
+    signingConfigs {
+        debug { storeFile file('debug.jks'); storePassword 'android'; keyAlias 'local'; keyPassword 'android' }
+    }
+    sourceSets.main {
+        java.srcDirs = ['src', 'links']
+        manifest.srcFile 'AndroidManifest.xml'
+        res.srcDirs = ['res']
+    }
+}
+dependencies {
+    implementation 'org.maplibre.gl:android-sdk:12.3.1'
+    implementation('com.huawei.hms:wearengine:5.0.1.300') { exclude group: 'androidx.appcompat' }
+    implementation 'com.google.android.gms:play-services-wearable:20.0.1'
+    implementation 'com.garmin.connectiq:ciq-companion-app-sdk:2.4.0@aar'
+    implementation files(xiaomi)
+}
+
+configurations { fixtureLib }
+dependencies { fixtureLib 'org.json:json:20180813' }
+tasks.register('compileChecks', JavaCompile) {
+    source = files('src/Glyph.java','src/Lang.java','src/Move.java','src/Guide.java','src/Trip.java','src/Packet.java','src/Feed.java','wear/src/Frame.java','src/Route.java','src/Road.java','src/Lines.java','src/Place.java','test/Check.java')
+    classpath = configurations.fixtureLib
+    destinationDirectory = layout.buildDirectory.dir('checks')
+    options.encoding = 'UTF-8'
+}
+tasks.register('checkNavigation',JavaExec) {
+    dependsOn 'compileChecks'
+    classpath = files(layout.buildDirectory.dir('checks')) + configurations.fixtureLib
+    mainClass = 'id.arahin.app.Check'
+    args layout.buildDirectory.file('packet.json').get().asFile, layout.buildDirectory.file('lines.txt').get().asFile
+}

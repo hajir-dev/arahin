@@ -1,0 +1,1 @@
+{"name":"arahin-xiaomi","version":"0.15.0","private":true,"scripts":{"build":"aiot build","release":"aiot release"},"devDependencies":{"aiot-toolkit":"2.0.5"},"browserslist":["chrome 65"]}

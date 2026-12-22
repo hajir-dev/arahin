@@ -1,0 +1,5 @@
+msgid "steps"
+msgstr "On the phone, open Arahin → watch icon. Choose Amazfit watch, then copy the code here."
+
+msgid "code"
+msgstr "Arahin code"

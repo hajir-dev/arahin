@@ -1,0 +1,7 @@
+<div class="face">
+  <text class="state">{{state}}</text>
+  <div class="picture"><text class="arrow">{{arrow}}</text><canvas id="route"></canvas></div>
+  <text class="heading">{{heading}}</text>
+  <text class="street">{{street}}</text>
+  <text class="info">{{info}}</text>
+</div>

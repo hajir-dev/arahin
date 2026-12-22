@@ -1,0 +1,5 @@
+msgid "steps"
+msgstr "Di HP, buka Arahin → ikon jam. Pilih Jam Amazfit, lalu salin kodenya ke sini."
+
+msgid "code"
+msgstr "Kode Arahin"

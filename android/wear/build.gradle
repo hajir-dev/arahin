@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+// The Data Layer connects only apps with the same package and signature, so both match the phone app.
+android {
+    namespace 'id.arahin.watch'
+    compileSdk 37
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'id.arahin.app'
+        minSdk 30
+        targetSdk 36
+        versionCode 100022
+        versionName '0.15.0'
+    }
+    signingConfigs {
+        debug { storeFile rootProject.file('debug.jks'); storePassword 'android'; keyAlias 'local'; keyPassword 'android' }
+    }
+    sourceSets.main {
+        java.srcDirs = ['src']
+        manifest.srcFile 'AndroidManifest.xml'
+        res.srcDirs = ['res']
+    }
+}
+dependencies { implementation 'com.google.android.gms:play-services-wearable:20.0.1' }

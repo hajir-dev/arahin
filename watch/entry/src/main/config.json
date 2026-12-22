@@ -1,0 +1,11 @@
+{
+  "app":{"bundleName":"id.arahin.watch","vendor":"Arahin","version":{"code":2,"name":"0.2"},"apiVersion":{"compatible":5,"target":10}},
+  "deviceConfig":{},
+  "module":{
+    "deviceType":["liteWearable"],
+    "distro":{"deliveryWithInstall":true,"moduleName":"entry","moduleType":"entry"},
+    "abilities":[{"name":"default","label":"Arahin","type":"page"}],
+    "js":[{"name":"default","pages":["pages/index/index"]}],
+    "reqPermissions":[{"name":"ohos.permission.VIBRATE"}]
+  }
+}

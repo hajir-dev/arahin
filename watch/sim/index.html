@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Simulator Watch Fit 4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#dfe7e4;color:#102f37;font:15px/1.45 system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:40px;align-items:center;justify-content:center;padding:24px}
+.case{padding:20px;border-radius:92px;background:#1b2224;box-shadow:0 18px 40px #102f3744}
+.screen{position:relative;width:408px;height:480px;border-radius:74px;overflow:hidden;background:#071b23;color:#fff}
+#lines{position:absolute;inset:0}
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-variant-numeric:tabular-nums}th{font-weight:400;color:#48636a;text-align:left}td{text-align:right}th,td{padding:4px 0}thead th{text-align:right}
+#wait{position:absolute;inset:0 0 120px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:25px;padding:50px;color:#d5e6e8}
+.card{position:absolute;left:0;right:0;bottom:0;height:134px;background:#071b23;display:flex;align-items:center;gap:12px;padding:6px 26px 18px 36px}
+#arrow{font-size:66px;line-height:1;color:#6af5c5;width:70px;text-align:center;flex:none}
+/* Without a direction there is no icon column, so centre the message. */
+.card.idle{justify-content:center;text-align:center}.card.idle #arrow{display:none}
+#glyph{width:72px;height:72px;flex:none}
+.words{min-width:0}.words div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#title{font-size:27px;font-weight:700}#info.long{font-size:16px}#title.far{font-size:42px;line-height:1.1}#street{font-size:21px;color:#d5e6e8}#info{font-size:18px;color:#6af5c5}
+#badge{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:#071b23;color:#ffbb78;border-radius:20px;padding:4px 16px;font-size:18px;font-weight:700;white-space:nowrap}
+#credit{position:absolute;right:16px;bottom:138px;font-size:12px;background:#ffffffd0;color:#102f37;padding:0 6px;border-radius:5px}
+aside{width:290px}h1{font-size:20px;margin:0 0 12px}
+dl{display:grid;grid-template-columns:1fr auto;gap:7px 14px;margin:0 0 18px}dt{color:#48636a}dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+select{font:inherit;width:100%;padding:8px;margin-top:4px;border-radius:9px;border:1px solid #8ea5a3;background:#fff}
+button{font:inherit;font-weight:700;width:100%;padding:11px;border:0;border-radius:11px;background:#007563;color:#fff;cursor:pointer}button:disabled{opacity:.5}#error{color:#a33a12;margin:6px 0 14px}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="case"><div class="screen">
+  <canvas id="lines" width="408" height="480" role="img" aria-label="Peta di sekitar posisi HP"></canvas><div id="wait"></div>
+  <div id="credit" hidden>© OpenStreetMap</div><div id="badge" hidden></div>
+  <div class="card"><div id="arrow"></div><canvas id="glyph" width="24" height="24" hidden></canvas>
+    <div class="words"><div id="title"></div><div id="street"></div><div id="info"></div></div></div>
+</div></div>
+<aside><h1>Simulator Watch Fit 4</h1>
+<div id="off" hidden><button id="start">Nyalakan di HP</button><p id="error" role="alert"></p></div>
+<dl><dt>Status HP</dt><dd id="phone">–</dd><dt>Garis rute</dt><dd id="route">–</dd><dt>Data peta terakhir</dt><dd id="last">–</dd><dt>1 menit terakhir</dt><dd id="minute">–</dd><dt>Sejak dibuka</dt><dd id="sum">–</dd></dl>
+<label>Kecepatan jalur ke jam (perkiraan)<select id="rate"><option value="0">Tanpa batas</option><option value="50">50 KB/detik</option><option value="20">20 KB/detik</option><option value="10">10 KB/detik</option></select></label>
+<p>Kecepatan asli Wear Engine belum diukur. Pilihan ini hanya untuk melihat pengaruh jalur yang lambat.</p></aside>
+<script type="module">
+import {receive,words} from './receiver.js'
+import {createMap,feed as take,draw,moving} from './map.js'
+const $=id=>document.getElementById(id)
+let reader=true,nav=null,on=false,heard=0,fix=0
+const kb=n=>(n/1024).toFixed(1).replace('.',',')+' KB'
+function card(f){
+    const live=f&&!f.end,trip=!live&&going?going.split('|'):null
+    const lines=live?words(f):null
+    $('title').textContent=live?lines.main:trip?trip[0]:f?'Selesai':reader?'Menunggu rute':'Pembaca mati'
+    $('street').textContent=live?lines.rest:trip?(trip[2]?'Ke '+trip.slice(2).join('|'):''):reader?'':'Buka Arahin di HP'
+    $('info').textContent=live?(f.info.length>29?f.info.replace(' menit',' mnt'):f.info):trip?trip[1]:''
+    $('info').classList.toggle('long',$('info').textContent.length>29)
+    const icon=live&&f.glyph
+    $('title').classList.toggle('far',!!live&&lines.main!==f.title)
+    document.querySelector('.card').classList.toggle('idle',!icon&&!(live&&f.arrow))
+    $('glyph').hidden=!icon;$('arrow').hidden=!!icon;$('arrow').textContent=live?f.arrow:''
+    if(icon){
+        const c=$('glyph').getContext('2d');c.clearRect(0,0,24,24);c.fillStyle='#6af5c5'
+        for(let k=0;k<144;k++)for(let b=0;b<4;b++)if(parseInt(f.glyph[k],16)&(8>>b))c.fillRect(k%6*4+b,Math.floor(k/6),1,1)
+    }
+}
+// Line map. The phone sends roads once per area, then only positions.
+const roads=createMap(), pen=$('lines').getContext('2d'), sent=[]
+let sum=0, dirty=true, queue=[], sending=false
+function measure(bytes){
+    sent.push([Date.now(),bytes]);sum+=bytes
+    $('last').textContent=bytes<1024?bytes+' B':kb(bytes);$('sum').textContent=kb(sum)
+}
+function minutes(){
+    while(sent.length&&sent[0][0]<Date.now()-60000)sent.shift()
+    $('minute').textContent=kb(sent.reduce((a,b)=>a+b[1],0))
+}
+async function pump(){
+    if(sending)return
+    sending=true
+    while(queue.length){
+        const m=queue.shift(),rate=Number($('rate').value)
+        if(rate)await new Promise(r=>setTimeout(r,m.bytes/1024/rate*1000))
+        if(take(roads,m.text,Date.now()))dirty=true
+    }
+    sending=false
+}
+function view(){const ready=roads.area&&roads.pose;$('wait').hidden=!!ready;$('credit').hidden=!ready}
+setInterval(()=>{
+    const now=Date.now()
+    if(!(dirty||moving(roads,now)))return
+    dirty=moving(roads,now);draw(pen,roads,now,408,480);view()
+},50)
+function status(){
+    const now=Date.now(),lost=!on||now-heard>12000
+    $('off').hidden=!lost
+    $('phone').textContent=lost?'Terputus':'Tersambung'
+    const text=nav&&nav.test&&!nav.end&&nav.until>now?'SIMULASI':''
+    const warn=lost?'TERPUTUS':fix<0?'MENCARI LOKASI':fix>30000?'POSISI LAMA':text
+    $('badge').hidden=!warn;$('badge').textContent=warn
+    $('wait').textContent=lost?'Aktifkan Mirror peta di HP':'Menunggu peta'
+    minutes()
+    if(nav&&nav.until<=now){nav=null;card(null)}
+}
+let going=null
+const feed=new EventSource('/events')
+feed.addEventListener('phone',e=>{on=JSON.parse(e.data);heard=Date.now();status()})
+feed.addEventListener('P',e=>{const p=JSON.parse(e.data);fix=p.fix;$('route').textContent={none:'Tekan Mulai di HP',on:'Tampil',wait:'Menghitung…',error:'Gagal, dicoba lagi'}[p.route]||'–';const way=p.left?p.left+'|'+p.eta+'|'+p.name:null;if(p.reader!==reader||way!==going){reader=p.reader;going=way;card(nav)}heard=Date.now();status()})
+feed.addEventListener('N',e=>{const f=receive(nav,JSON.parse(e.data),Date.now());if(f){nav=f;card(f)}status()})
+feed.addEventListener('V',e=>{
+    const text=JSON.parse(e.data),bytes=new TextEncoder().encode(text).length
+    heard=Date.now();measure(bytes)
+    // A newer position replaces one that is still waiting.
+    if(text.startsWith('{"k":"p"')&&queue.length&&queue.at(-1).text.startsWith('{"k":"p"'))queue.pop()
+    queue.push({text,bytes});pump()
+})
+feed.onerror=()=>{on=false;status()}
+$('start').onclick=async()=>{
+    $('start').disabled=true;$('error').textContent=''
+    try{$('error').textContent=(await(await fetch('/start',{method:'POST',headers:{'x-simulator':'1'}})).json()).error}
+    catch{$('error').textContent='Server simulator tidak berjalan'}
+    setTimeout(()=>{$('start').disabled=false},4000)
+}
+view();card(null);status();setInterval(status,1000)
+</script></body></html>
