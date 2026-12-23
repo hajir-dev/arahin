@@ -16,6 +16,7 @@ Navigasi motor untuk Android yang menampilkan petunjuk belokan di jam tangan. Te
 |---|---|
 | [android](android/README.md) | Aplikasi HP, aplikasi Wear OS, cara build dan pengujian |
 | [watch](watch/README.md) | Aplikasi Amazfit, Xiaomi, Garmin dan Huawei, serta simulator jam |
+| [docs](docs/privacy.html) | [Kebijakan privasi](https://hajir-dev.github.io/arahin/privacy.html), diterbitkan lewat GitHub Pages |
 | [demo](demo) | Contoh kecil pembaca petunjuk yang berjalan di terminal |
 
 ## Build
