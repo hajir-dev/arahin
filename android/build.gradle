@@ -21,7 +21,13 @@ android {
     }
     signingConfigs {
         debug { storeFile file('debug.jks'); storePassword 'android'; keyAlias 'local'; keyPassword 'android' }
+        // release.sh supplies the key. Without it a release build stays unsigned.
+        if (System.getenv('ARAHIN_ANDROID_KEY')) release {
+            storeFile file(System.getenv('ARAHIN_ANDROID_KEY')); storePassword System.getenv('ARAHIN_ANDROID_PASSWORD')
+            keyAlias 'arahin'; keyPassword System.getenv('ARAHIN_ANDROID_PASSWORD')
+        }
     }
+    buildTypes { release { signingConfig signingConfigs.findByName('release') } }
     sourceSets.main {
         java.srcDirs = ['src', 'links']
         manifest.srcFile 'AndroidManifest.xml'

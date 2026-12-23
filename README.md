@@ -30,7 +30,7 @@ bash watch/build.sh
 
 Skrip pertama membuat APK HP dan Wear OS lalu menjalankan pengujian. Skrip kedua membuat paket Amazfit dan Xiaomi, serta Garmin bila Connect IQ SDK terpasang. Hasilnya ada di `android/out` dan `watch/out`.
 
-Kunci debug dibuat otomatis bila `android/debug.jks` belum ada. Aplikasi HP dan jam harus memakai kunci yang sama. Simpan kunci itu, karena pembaruan aplikasi memerlukannya.
+Kunci debug dibuat otomatis bila `android/debug.jks` belum ada. Aplikasi HP dan jam harus memakai kunci yang sama. Simpan kunci itu, karena pembaruan aplikasi memerlukannya. Versi rilis dibuat dengan `bash android/release.sh` dan [kunci rilis tersendiri](android/README.md).
 
 ## Demo di terminal
 

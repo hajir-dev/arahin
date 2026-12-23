@@ -1,5 +1,5 @@
 {
-  "app":{"bundleName":"id.arahin.watch","vendor":"Arahin","version":{"code":2,"name":"0.2"},"apiVersion":{"compatible":10,"target":10}},
+  "app":{"bundleName":"id.arahin.watch","vendor":"Arahin","version":{"code":3,"name":"0.3"},"apiVersion":{"compatible":10,"target":10}},
   "deviceConfig":{},
   "module":{
     "deviceType":["liteWearable"],

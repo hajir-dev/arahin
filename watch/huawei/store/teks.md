@@ -11,7 +11,7 @@ Arahin
 
 **Brief introduction**
 
-Motorcycle directions on your wrist
+Directions on your wrist
 
 **Full introduction**
 
@@ -39,7 +39,7 @@ Arahin
 
 **Ringkasan**
 
-Petunjuk jalan untuk motor di jam Anda
+Petunjuk jalan di jam
 
 **Uraian lengkap**
 
