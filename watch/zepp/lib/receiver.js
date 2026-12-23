@@ -20,7 +20,7 @@ export function receive(previous, input, now) {
     if (!frame.end) {
         if (typeof frame.title !== 'string' || typeof frame.arrow !== 'string' ||
             typeof frame.detail !== 'string' || typeof frame.info !== 'string') return null
-        if (frame.glyph && (typeof frame.glyph !== "string" || !/^[0-9a-f]{144}$/.test(frame.glyph))) return null
+        if (frame.glyph && (typeof frame.glyph !== 'string' || frame.glyph.length !== 144 || !only(frame.glyph, '0123456789abcdef'))) return null
         var path = frame.map || []
         if (!Array.isArray(path) || path.length > 84 || path.length % 2) return null
         for (var i=0;i<path.length;i++) {
@@ -31,10 +31,16 @@ export function receive(previous, input, now) {
     return frame
 }
 
+// Huawei Lite Wearable runs JerryScript without regular expressions, so characters are compared one by one.
+function only(text, allowed) {
+    for (var i=0;i<text.length;i++) if (allowed.indexOf(text.charAt(i)) < 0) return false
+    return true
+}
+
 // The distance is what matters most, so it gets its own line: "Belok kanan · 150 m" becomes 150 m, then the rest.
 export function words(frame) {
     var cut = frame.title.lastIndexOf(' · '), far = cut < 0 ? '' : frame.title.substring(cut + 3)
-    if (!/^[0-9]/.test(far)) return {main:frame.title, rest:frame.detail}
+    if (!far || !only(far.charAt(0), '0123456789')) return {main:frame.title, rest:frame.detail}
     var action = frame.title.substring(0, cut)
     return {main:far, rest:action + (frame.detail ? ' · ' + frame.detail : '')}
 }

@@ -15,7 +15,7 @@ Ketuk ikon jam → **Jenis jam** untuk memilih Huawei, Amazfit, Garmin, Wear OS 
 
 | Jam | Mode notifikasi | Sambungan langsung |
 |---|---|---|
-| Huawei | Huawei Health | [Wear Engine](links/HuaweiLink.java). Perlu ID aplikasi Huawei saat build. |
+| Huawei | Huawei Health | [Wear Engine](links/HuaweiLink.java). Perlu persetujuan Wear Engine dari Huawei. |
 | Amazfit | Zepp | [Port lokal](src/Feed.java) yang dibaca aplikasi jam lewat Zepp. Perlu kode pasangan. |
 | Garmin | Garmin Connect | [Connect IQ](links/GarminLink.java) |
 | Wear OS | Bawaan Android | [Data Layer](links/WearLink.java) |
@@ -94,7 +94,7 @@ Ketuk ikon baterai di samping tombol Cari Rute atau buka Pengaturan → Hemat da
 - [Trip](src/Trip.java) memberi ID dan nomor urut per perjalanan. Peringatan muncul ketika manuver masuk rentang 200 m dan 50 m. Lompatan langsung ke bawah 50 m memberi satu peringatan. Pengulangan petunjuk sama ditahan 45 detik. Notifikasi HP berakhir setelah 90 detik. Mirror dan jalur langsung diperpanjang tiap 40 detik selama notifikasi Google Maps masih ada. Pada penghapusan notifikasi sumber, aplikasi menunggu 900 ms untuk pembaruan pengganti.
 - Mode Huawei Health memakai notifikasi lokal. Huawei Health menentukan pembaruan yang diteruskan dan getaran jam. Penghapusan di HP belum tentu menghapus pesan jam. Mode ini tidak mengendalikan layar jam. Getaran HP bersifat opsional.
 - [Pembaca GPX](src/Gpx.java) memuat segmen pertama rute atau trek GPX di memori. Maksimal 3 MB dan 50.000 titik. [Contoh GPX](contoh.gpx) menggunakan rute Jakarta dari OSRM dengan data OpenStreetMap. Pratinjau di HP memakai titik asli. Untuk jam, garis disederhanakan hingga 42 titik. Notifikasi Maps tidak menyediakan geometri lengkap.
-- [Pengirim Wear Engine](links/HuaweiLink.java) dan [penerima jam](../watch/README.md) disiapkan untuk tampilan khusus. Untuk Huawei, APK uji memakai penerusan notifikasi. Koneksi langsungnya dinonaktifkan sampai build memiliki ID Huawei dan fingerprint sertifikat jam. SDK JS, DevEco Studio dan profil penandatanganan belum tersedia di Mac ini.
+- [Pengirim Wear Engine](links/HuaweiLink.java) dan [penerima jam](../watch/README.md) disiapkan untuk tampilan khusus. Untuk Huawei, APK uji memakai penerusan notifikasi. ID aplikasi Huawei dan sidik sertifikat jam sudah terpasang, tetapi koneksi langsung baru berfungsi setelah Huawei menyetujui izin Wear Engine. SDK JS dan profil rilis jam sudah tersedia secara lokal. Lihat panduan build jam untuk persyaratan SDK 10.
 
 ## Build dan pengujian
 

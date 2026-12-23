@@ -18,3 +18,11 @@
 /watch/garmin/*.der
 /watch/out/
 /.claude/
+/watch/.hvigor/
+/watch/.idea/
+/watch/build/
+/watch/entry/build/
+/watch/node_modules/
+/watch/local.properties
+/watch/oh_modules/
+/watch/entry/oh_modules/

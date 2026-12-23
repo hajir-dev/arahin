@@ -13,10 +13,11 @@ android {
         versionName '0.19.0'
         def appId = providers.gradleProperty('huaweiAppId').getOrElse('')
         def peer = providers.gradleProperty('watchFingerprint').getOrElse('')
-        if (!(appId ==~ /[0-9]*/) || !(peer ==~ /[a-fA-F0-9:]*/)) throw new GradleException('Invalid Huawei configuration')
+        // Wear Engine wants the package name, an underscore and the Base64 public key of the watch certificate, not a SHA-256.
+        if (!(appId ==~ /[0-9]*/) || !(peer ==~ /(id\.arahin\.watch_[A-Za-z0-9+\/]{87}=)?/)) throw new GradleException('Invalid Huawei configuration')
         manifestPlaceholders = [huaweiId:"appid=${appId}"]
         buildConfigField 'String', 'WATCH_CERT', '"'+peer+'"'
-        buildConfigField 'boolean', 'HUAWEI_READY', ''+(!appId.empty && peer.replace(':','').size()==64)
+        buildConfigField 'boolean', 'HUAWEI_READY', ''+(!appId.empty && !peer.empty)
     }
     signingConfigs {
         debug { storeFile file('debug.jks'); storePassword 'android'; keyAlias 'local'; keyPassword 'android' }

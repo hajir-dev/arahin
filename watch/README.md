@@ -6,9 +6,9 @@
 | Amazfit, Zepp OS 3+ | [zepp](zepp) | `watch/out/Arahin-Amazfit.zab` | Terbangun. Lulus simulasi. |
 | Xiaomi/Redmi, Vela | [xiaomi](xiaomi) | `watch/out/Arahin-Xiaomi.rpk` | Terbangun. Lulus simulasi. |
 | Garmin | [garmin](garmin) | `watch/out/Arahin-Garmin-*.prg` | Belum pernah dikompilasi. Perlu Connect IQ SDK. |
-| Huawei GT dan Fit | [entry](entry) | Belum ada | Perlu DevEco Studio dan identitas Huawei. |
+| Huawei GT dan Fit | [entry](entry) | `watch/out/Arahin-Huawei-unsigned.hap` dan `.app` | Terpasang dan terbuka di WATCH FIT 4. Petunjuk diperiksa di pratinjau Huawei SDK. Tanda tangani dengan `bash watch/huawei/sign.sh`. |
 
-Belum ada yang diuji di jam fisik. Bangun Wear OS dengan `bash android/build.sh` dan jam lain dengan `bash watch/build.sh` (Node 22).
+Kiriman petunjuk dari HP belum diuji di jam fisik mana pun. Bangun Wear OS dengan `bash android/build.sh` dan jam lain dengan `bash watch/build.sh` (Node 22).
 
 ## Memasang
 
@@ -25,15 +25,28 @@ Aplikasi jam tersedia dalam bahasa Inggris dan Indonesia. Bahasa aplikasi HP iku
 
 # Penerima untuk Huawei Watch Fit 4
 
-Folder entry berisi sumber halaman Lite Wearable dan konfigurasi modul. Belum ada HAP yang dapat dipasang. Pengujian yang lulus di Node menggunakan data nyata hasil encoder Arahin, dengan Wear Engine, layar dan vibrator simulasi.
+Folder entry berisi sumber halaman Lite Wearable dan konfigurasi modul. Bahan toko ada di [huawei/store](huawei/store/teks.md) dan kebijakan privasi di [docs/privacy.html](../docs/privacy.html).
+
+Lite Wearable berbeda dari jam lain, dan pengujian di Node tidak menangkap semuanya:
+
+- CSS hanya mengenal selektor kelas dan id. Selektor tag diabaikan tanpa peringatan.
+- Elemen dicari dengan `$refs`, karena `$element` tidak ada. Kanvas tidak punya `clearRect`, dan setiap gambar tetap tersimpan di memori. Gambar ulang hanya saat isinya berubah.
+- Huruf bawaan tidak memuat panah, jadi panah di `common/` dibuat dari [turn.js](shared/turn.js).
+- Teks panjang dipotong di tengah kata, jadi `fold` di [index.js](entry/src/main/js/default/pages/index/index.js) memecahnya di spasi.
+
+Periksa perubahan tampilan dengan `previewer/liteWearable/bin/Simulator` dari SDK. Gambarnya dikirim lewat WebSocket pada port `-lws`.
+
+Pengujian yang lulus di Node menggunakan data nyata hasil encoder Arahin, dengan Wear Engine, layar dan vibrator simulasi.
 
 ## Menyiapkan build perangkat
 
-1. Daftarkan aplikasi HP `id.arahin.app` dan jam `id.arahin.watch` dengan identitas pengembang sendiri. Ajukan akses informasi perangkat untuk [komunikasi Wear Engine](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/p2p_communication). Periksa dukungan instalasi aplikasi di Watch Fit 4 untuk wilayah dan firmware target.
-2. Buat proyek JS Lite Wearable di DevEco Studio sesuai [panduan integrasi SDK](https://developer.huawei.com/consumer/en/doc/connectivity-Guides/integrating-fitnesstwatch-sdk-0000001052859174/). Gunakan Compile SDK 10 untuk versi SDK Lite yang dijelaskan di sana. Terapkan berkas entry/src/main dari folder ini ke proyek. Pertahankan pengaturan penandatanganan, ikon dan profil perangkat dari templat yang berlaku. Sesuaikan config.json dengan templat bila diperlukan.
-3. Letakkan wearengine.js resmi di `entry/src/main/js/default/pages/wearengine.js`. SDK vendor tidak disertakan. Bangun dan tandatangani modul jam, lalu pasang lewat jalur pengembang Huawei yang tersedia untuk perangkat tersebut.
-4. Bangun APK Android dengan parameter Gradle `-PhuaweiAppId=...` dan `-PwatchFingerprint=...` untuk ID aplikasi HP dan fingerprint sertifikat jam milik proyek. Daftarkan sertifikat APK yang benar pada proyek Huawei. Jangan masukkan kunci privat ke repositori. Build lokal memakai kunci debug. Untuk distribusi, gunakan konfigurasi rilis sendiri.
-5. Di HP, aktifkan Wear Engine, beri akses perangkat dan buka penerima di jam. Kirim contoh saat diam. Bila Wear Engine sudah berfungsi, matikan penerusan notifikasi Arahin di Huawei Health jika pesan ganda muncul. Verifikasi hasil di jam, karena status pengiriman pada HP belum membuktikan pesan tampil.
+1. Aplikasi jam `id.arahin.watch` menggunakan App ID `6917625221391518673`. Pilih Sports watch untuk target `liteWearable`. Untuk komunikasi langsung, daftarkan identitas aplikasi HP `id.arahin.app` secara terpisah dan ajukan akses informasi perangkat untuk [Wear Engine](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/p2p_communication). Distribusi Android tetap melalui Google Play.
+2. Buka direktori `watch` sebagai proyek HarmonyOS FA dengan Hvigor 4.0.4 dan Compile SDK 10. Pasang komponen HarmonyOS toolchains serta OpenHarmony JS, ETS dan toolchains API 10. Ikuti [panduan integrasi Huawei](https://developer.huawei.com/consumer/en/doc/connectivity-guides/integrating-fitnesstwatch-sdk-0000001052859174/). Salin `wearengine.js` dari [SDK Lite Wearable 5.0.2.306](https://developer.huawei.com/consumer/en/doc/connectivity-Library/litewearable-sdk-cn-0000001705004353) ke `entry/src/main/js/default/pages/wearengine.js` pada mesin baru. SHA-256 arsip resmi adalah `64130a347647f00d734662523b5a26daca015e87ece7d5d916f19753759a1b56`.
+3. Jalankan `hvigor assembleApp -m project -p product=default -p buildMode=release --no-daemon` dari folder `watch` setelah menyiapkan SDK dan Hvigor. Konfigurasi dalam repositori tidak menyertakan kredensial penandatanganan. Gunakan sertifikat dan profil rilis ArahinWatchRelease serta keystore pribadi di luar repositori. Salin hasil build ke `out/Arahin-Huawei-unsigned.hap` dan `.app`, lalu jalankan `bash watch/huawei/sign.sh`. Skrip mengambil kata sandi keystore dari entri Keychain `Arahin-Huawei-Release` atau memintanya bila entri itu tidak ada, menandatangani kedua paket dan memverifikasinya sebelum paket APP diunggah ke Package management. Lokasi kunci dapat diganti dengan `ARAHIN_HUAWEI_KEYS`. Untuk pengujian pribadi lewat DevEco Assistant, gunakan HAP dengan profil debug yang memuat perangkat uji. Lihat [petunjuk pengujian Huawei](https://developer.huawei.com/consumer/en/doc/lite-wearable-guides/lite-wearable-bpta-guide/).
+   Untuk uji di jam lewat DevEco Assistant, jalankan `hvigor assembleHap -m module -p module=entry@default -p product=default -p buildMode=debug --no-daemon`. Mode ini menghasilkan `.bin`, satu-satunya isi HAP yang diterima DevEco Assistant. Salin `entry/build/default/outputs/default/bin/entry-default-unsigned.bin` ke `out/debug/Arahin-Huawei-unsigned.bin`, jalankan `bash watch/huawei/sign.sh debug` dari akar proyek, lalu salin `out/debug/Arahin-Huawei-debug.hap` ke `/sdcard/haps/` di HP. Profil debug harus memuat UDID jam.
+4. Isi [phone.js](entry/src/main/js/default/pages/index/phone.js) dengan SHA-256 sertifikat APK HP, huruf besar tanpa titik dua. Nilai sekarang berasal dari kunci debug lokal. Untuk rilis lewat Google Play, gunakan sertifikat App signing dari Play Console, lalu bangun dan tanda tangani ulang.
+5. ID aplikasi Huawei untuk `id.arahin.app` dan sidik sertifikat jam sudah ada di [gradle.properties](../android/gradle.properties). Sidik jam memakai [format Huawei](https://developer.huawei.com/consumer/en/doc/connectivity-Guides/signature-0000001053969657): `id.arahin.watch_` diikuti kunci publik dalam Base64, bukan SHA-256. Sertifikat debug dan rilis jam memakai kunci yang sama. Build lain dapat menggantinya dengan `-PhuaweiAppId=...` dan `-PwatchFingerprint=...`. Daftarkan SHA-256 setiap sertifikat APK di layanan HUAWEI ID; saat ini baru sertifikat debug lokal. Jangan masukkan kunci privat ke repositori.
+6. Di HP, aktifkan Wear Engine, beri akses perangkat dan buka penerima di jam. Kirim contoh saat diam. Bila Wear Engine sudah berfungsi, matikan penerusan notifikasi Arahin di Huawei Health jika pesan ganda muncul. Verifikasi hasil di jam, karena status pengiriman pada HP belum membuktikan pesan tampil.
 
 ## Kontrak versi 1
 

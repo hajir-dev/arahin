@@ -1,11 +1,11 @@
 {
-  "app":{"bundleName":"id.arahin.watch","vendor":"Arahin","version":{"code":2,"name":"0.2"},"apiVersion":{"compatible":5,"target":10}},
+  "app":{"bundleName":"id.arahin.watch","vendor":"Arahin","version":{"code":2,"name":"0.2"},"apiVersion":{"compatible":10,"target":10}},
   "deviceConfig":{},
   "module":{
     "deviceType":["liteWearable"],
     "distro":{"deliveryWithInstall":true,"moduleName":"entry","moduleType":"entry"},
-    "abilities":[{"name":"default","label":"Arahin","type":"page"}],
+    "abilities":[{"name":"default","label":"$string:app_name","icon":"$media:icon","type":"page"}],
     "js":[{"name":"default","pages":["pages/index/index"]}],
-    "reqPermissions":[{"name":"ohos.permission.VIBRATE"}]
+    "reqPermissions":[{"name":"ohos.permission.VIBRATE","reason":"$string:vibrate_reason","usedScene":{"ability":["default"],"when":"inuse"}}]
   }
 }

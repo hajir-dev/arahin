@@ -1,9 +1,8 @@
 .face { width:100%; height:100%; flex-direction:column; justify-content:center; align-items:center; background-color:#071B23; }
-text { text-align:center; color:#FFFFFF; width:94%; }
-.state { font-size:19px; color:#6AF5C5; height:36px; }
-.picture { flex-direction:row; align-items:center; justify-content:center; height:122px; }
-.arrow { width:135px; height:116px; font-size:90px; color:#6AF5C5; }
-canvas { width:100px; height:100px; }
-.heading { font-size:40px; height:85px; }
-.street { font-size:25px; height:72px; color:#D5E6E8; }
-.info { font-size:22px; height:65px; color:#6AF5C5; }
+.state { width:384px; text-align:center; font-size:19px; color:#6AF5C5; height:36px; }
+.picture { width:384px; height:122px; flex-direction:row; justify-content:center; align-items:center; }
+.arrow { width:110px; height:110px; }
+.drawing { width:120px; height:120px; }
+.heading { width:384px; text-align:center; color:#FFFFFF; font-size:40px; height:85px; }
+.street { width:384px; text-align:center; font-size:25px; height:72px; color:#D5E6E8; }
+.info { width:384px; text-align:center; font-size:22px; height:65px; color:#6AF5C5; }

@@ -23,17 +23,21 @@ console.log('13 pengujian penerima jam lulus')
 const {words,say}=await import('data:text/javascript;base64,'+fs.readFileSync(new URL('./entry/src/main/js/default/pages/index/receiver.js',import.meta.url)).toString('base64'))
 // Run actual lifecycle handlers with a simulated Wear Engine and drawing surface.
 const page=fs.readFileSync(new URL('./entry/src/main/js/default/pages/index/index.js',import.meta.url),'utf8')
-let listener,interval,cleaned=false,buzz=0,lines=0,pixels=0,now=1000001
+const {FINGERPRINT}=await import('data:text/javascript;base64,'+fs.readFileSync(new URL('./entry/src/main/js/default/pages/index/phone.js',import.meta.url)).toString('base64'))
+const {runs:huaweiRuns}=await import('data:text/javascript;base64,'+fs.readFileSync(new URL('./shared/turn.js',import.meta.url)).toString('base64'))
+let peer='',listener,interval,cleaned=false,buzz=0,lines=0,pixels=0,now=1000001
 class MockClient {
   setPeerPkgName(id){assert.equal(id,'id.arahin.app')}
-  registerReceiver(callbacks){listener=callbacks; listener.onSuccess()}
+  setPeerFingerPrint(hash){assert.match(hash,/^[0-9A-F]{64}$/);peer=hash}
+  registerReceiver(callbacks){assert.ok(peer,'Wear Engine refuses a receiver without the phone fingerprint');listener=callbacks; listener.onSuccess()}
   unregisterReceiver(callbacks){cleaned=true;callbacks.onSuccess()}
 }
-const run=new Function('P2pClient','vibrator','configuration','receive','words','say','Date','setInterval','clearInterval',
+const run=new Function('P2pClient','vibrator','configuration','receive','words','say','runs','FINGERPRINT','Date','setInterval','clearInterval',
   page.replace(/^import .*$/gm,'').replace('export default','return'))
-const app=run(MockClient,{vibrate:()=>buzz++},{getLocale:()=>({language:'en'})},receive,words,say,{now:()=>now},fn=>{interval=fn},()=>{})
+const app=run(MockClient,{vibrate:()=>buzz++},{getLocale:()=>({language:'en'})},receive,words,say,huaweiRuns,FINGERPRINT,{now:()=>now},fn=>{interval=fn},()=>{})
 Object.assign(app,app.data)
-app.$element=()=>({getContext:()=>({clearRect(){},beginPath(){},moveTo(){},lineTo(){lines++},stroke(){},fillRect(){pixels++}})})
+// Only what the previewer of the Huawei SDK offers: $refs instead of $element, and no clearRect.
+app.$refs={drawing:{getContext:()=>({beginPath(){},moveTo(){},lineTo(){lines++},stroke(){},fillRect(){pixels++}})}}
 app.onInit()
 assert.equal(app.heading,'Waiting for phone')
 listener.onReceiveMessage(fixture)
@@ -42,15 +46,31 @@ assert.equal(buzz,1)
 assert.equal(lines,1)
 assert.equal(app.heading,'80 m')
 assert.ok(app.street.startsWith('Belok kanan'))
-listener.onReceiveMessage(JSON.stringify({...state,n:state.n+1,glyph:'f'.repeat(144),buzz:false}))
-assert.equal(pixels,577)
+assert.equal(app.arrow,'/common/right.png');assert.equal(app.pointed,true);assert.equal(app.drawn,true)
+let count=state.n
+const huawei=over=>listener.onReceiveMessage(JSON.stringify({...state,n:++count,buzz:false,...over}))
+huawei({});assert.equal(lines,1,'An unchanged route must not be drawn again, the canvas keeps everything in memory')
+pixels=0
+huawei({glyph:'f'.repeat(144)});huawei({glyph:'f'.repeat(144)})
+assert.equal(pixels,25);assert.equal(app.pointed,false)
+huawei({map:[],title:'Roundabout · 300 m',detail:'Exit 5 · Jl. Haji Mohammad Saleh Ishak',arrow:'⟳'})
+assert.equal(app.street,'Roundabout · Exit 5 · Jl. Haji\nMohammad Saleh Ishak')
+assert.equal(app.arrow,'/common/round.png');assert.equal(app.drawn,false)
+huawei({title:'Turn left · 800 m',detail:'Jl. Medan Merdeka Barat'});assert.equal(app.street,'Turn left\nJl. Medan Merdeka Barat')
+huawei({title:'Turn left',detail:'x'.repeat(64)});assert.equal(app.street,'x'.repeat(29)+'…')
+const layout=['index.css','index.hml'].map(f=>fs.readFileSync(new URL('./entry/src/main/js/default/pages/index/'+f,import.meta.url),'utf8'))
+for(const line of layout[0].trim().split('\n'))assert.match(line,/^[.#]/,'Lite Wearable ignores tag selectors')
+for(const [arrow] of Object.entries({'↑':0,'↗':0,'→':0,'↶':0,'←':0,'↖':0,'⟳':0,'⚑':0,'…':0})){
+  huawei({arrow,map:[]});assert.equal(app.pointed,true,arrow)
+  assert.ok(fs.existsSync(new URL('./entry/src/main/js/default'+app.arrow,import.meta.url)),arrow)
+}
 now=1100000
 interval()
 assert.equal(app.heading,'Menunggu HP')
 assert.equal(app.street,'')
 app.onDestroy()
 assert.equal(cleaned,true)
-console.log('8 pemeriksaan tampilan jam dengan SDK simulasi lulus')
+console.log('Pemeriksaan tampilan jam Huawei dengan SDK simulasi lulus')
 
 // Lines written by the phone encoder must read back on the watch.
 const mapSource=fs.readFileSync(new URL('./entry/src/main/js/default/pages/index/map.js',import.meta.url))
@@ -86,6 +106,7 @@ console.log('3 pemeriksaan jarak di jam lulus')
 
 // Amazfit and Xiaomi use the same receiver. Their pages run here with simulated system modules.
 const read=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8')
+assert.equal(read('entry/src/main/js/default/pages/index/turn.js'),read('shared/turn.js'))
 for(const dir of ['zepp/lib','xiaomi/src/common']){
   assert.equal(read(dir+'/receiver.js'),source.toString())
   assert.equal(read(dir+'/turn.js'),read('shared/turn.js'))
@@ -154,3 +175,6 @@ assert.deepEqual(['id','in','en','fr',undefined].map(l=>say(l,'en','id')),['id',
 assert.ok(read('garmin/manifest.xml').includes(read('../android/links/GarminLink.java').match(/APP="([0-9a-f]{32})"/)[1]))
 assert.equal(JSON.parse(read('xiaomi/src/manifest.json')).package,'id.arahin.app')
 console.log('Identitas aplikasi Garmin dan Xiaomi cocok dengan aplikasi HP')
+// The Huawei installer rejects a package without both icons.
+for(const [name,size] of [['icon',114],['icon_small',41]]) assert.equal(fs.readFileSync(new URL(`./entry/src/main/resources/base/media/${name}.png`,import.meta.url)).readUInt32BE(16),size)
+console.log('Ikon Huawei lengkap')
